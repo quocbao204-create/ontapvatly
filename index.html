@@ -7204,12 +7204,27 @@ SOFTWARE.
     if (tabTienIch === "donvi") capNhatDoiDonVi();
   }
 
-  function dinhDangKhoaHoc(x) {
-    if (!Number.isFinite(x)) return "—";
+  function donViTex(dv) {
+    return String.raw`\mathrm{` + String(dv).replaceAll("µ", String.raw`\mu `) + "}";
+  }
+
+  function dinhDangKhoaHocTex(x) {
+    if (!Number.isFinite(x)) return "";
     if (x === 0) return "0";
-    const ax = Math.abs(x);
-    if (ax >= 1e6 || ax < 1e-4) return x.toExponential(3).replace(".", ",").replace("e+", " × 10^").replace("e", " × 10^");
-    return new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 6 }).format(x);
+    const xClean = Number(x.toPrecision(12));
+    const ax = Math.abs(xClean);
+    if (ax >= 1e6 || ax < 1e-4) {
+      const [mantRaw, expRaw] = xClean.toExponential(3).split("e");
+      const mantSach = mantRaw.includes(".") ? mantRaw.replace(/\.?0+$/, "") : mantRaw;
+      const mant = mantSach.replace(".", "{,}");
+      return String.raw`${mant} \times 10^{${Number(expRaw)}}`;
+    }
+    const s = Number(xClean.toFixed(6)).toFixed(6).replace(/\.?0+$/, "");
+    const [phanNguyen, phanThapPhan] = s.split(".");
+    const dau = phanNguyen.startsWith("-") ? "-" : "";
+    const soNguyen = dau ? phanNguyen.slice(1) : phanNguyen;
+    const nguyenCoCach = soNguyen.replace(/\B(?=(\d{3})+(?!\d))/g, String.raw`\,`);
+    return dau + nguyenCoCach + (phanThapPhan ? `{,}${phanThapPhan}` : "");
   }
 
   function capNhatDoiDonVi() {
@@ -7219,9 +7234,13 @@ SOFTWARE.
     const v = docSo(inp.value);
     const heSoGoc = nhom.ds[Number(sel.value)][1];
     const si = v * heSoGoc;
-    out.innerHTML = nhom.ds.map(([dv, hs]) => `
-      <div class="conv-out"><small>${dv}</small><strong>${dinhDangKhoaHoc(si / hs)} ${dv}</strong></div>`
-    ).join("");
+    out.innerHTML = nhom.ds.map(([dv, hs]) => {
+      const soTex = dinhDangKhoaHocTex(si / hs);
+      const hienThi = soTex
+        ? `<span class="inline-tex">${latex(String.raw`${soTex}\,${donViTex(dv)}`)}</span>`
+        : "—";
+      return `<div class="conv-out"><small>${chuoi(dv)}</small><strong>${hienThi}</strong></div>`;
+    }).join("");
   }
 
   function xuatTienDo() {
