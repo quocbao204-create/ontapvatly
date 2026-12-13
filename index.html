@@ -719,6 +719,13 @@
       border-radius: 14px;
       overflow: hidden;
     }
+    .lab-viewport { overflow-x: auto; }
+    .lab-viewport.zoomed .lab-figure { min-width: 720px; }
+    .lab-controls label[hidden], .lab-time[hidden] { display: none; }
+    .lab-head { flex-wrap: wrap; }
+    .lab-head .lab-actions { margin-left: auto; }
+    .lab .lab-actions button { padding-inline: 9px; }
+    .lab-name { flex-wrap: wrap; gap: 2px 6px; }
     .lab-figure {
       position: relative;
       width: 100%;
@@ -2638,10 +2645,11 @@ function taoMoPhong10(h) {
         hop(14, 14, 310, 178, nenDay, 10);
         for (let gx = 44; gx <= 304; gx += 40) net(gx, 22, gx, 184, nhat, 1, true);
         for (let gy = 34; gy <= 174; gy += 35) net(22, gy, 316, gy, nhat, 1, true);
-        const ax = 48, ay = 148, sc = 1.9;
-        const bx = clamp(ax + s1 * sc, 48, 296), by = ay;
-        const cx = huong === 0 ? clamp(bx - s2 * sc, 24, 296) : bx;
-        const cy = huong === 0 ? ay - 22 : clamp(by - s2 * sc * 0.62, 34, 148);
+        const sc = huong ? 1.24 : 2.05;
+        const ax = 48 + (huong ? 0 : max(0, s2 - s1) * sc), ay = huong ? 158 : 124;
+        const bx = ax + s1 * sc, by = ay;
+        const cx = huong ? bx : bx - s2 * sc;
+        const cy = huong ? by - s2 * sc : ay - 32;
         const s = s1 + s2;
         const d = huong === 0 ? abs(s1 - s2) : hypot(s1, s2);
         // Vẽ quỹ đạo AB và BC
@@ -2655,20 +2663,20 @@ function taoMoPhong10(h) {
           }
         }
         // Vectơ độ dịch chuyển AC
-        if (d > 0.5) muiTen(ax, huong === 0 ? ay + 16 : ay, cx, huong === 0 ? ay + 16 : cy, doTham, 3.2);
+        if (s2 > 0 && d > 0.5) muiTen(ax, huong === 0 ? ay + 16 : ay, cx, huong === 0 ? ay + 16 : cy, doTham, 3.2);
         cham(ax, ay, 5, muc);
         cham(bx, by, 4.5, xanh);
-        cham(cx, huong === 0 ? cy : cy, 5, doTham);
+        if (s2 > 0) cham(cx, cy, 5, doTham);
         chu("A", ax - 14, ay, muc, "center", 13);
-        chu("B", min(bx + 14, 312), by, xanh, "center", 13);
-        chu("C", clamp(cx + (huong === 0 ? -12 : 14), 24, 312), clamp(cy - 10, 24, 180), doTham, "center", 13);
+        chu(s2 ? "B" : "B = C", min(bx + 14, 312), by, xanh, "center", 13);
+        if (s2 > 0) chu("C", clamp(cx + (huong === 0 ? -12 : 14), 24, 312), clamp(cy - 10, 24, 180), doTham, "center", 13);
         chu("Đông →", 282, 178, mo, "center", 12);
-        chu("↑ Bắc", 42, 28, mo, "center", 12);
+        chu("↑ Bắc", 278, 28, mo, "center", 12);
         // Bảng thanh so sánh bên phải
         chu("So sánh s và |d|", 422, 28, muc, "center", 15);
         chu(`Quãng đường s = ${soDo(s)} m`, 340, 62, xanh, "left", 13);
         thanh(340, 74, 164, clamp(s / 220, 0, 1), xanh);
-        chu(`Độ dịch chuyển |d| = ${soDo(d)} m`, 340, 114, doTham, "left", 13);
+        chu(`|d| = ${soDo(d)} m`, 340, 114, doTham, "left", 13);
         thanh(340, 126, 164, clamp(d / 220, 0, 1), doTham);
         chu(d < s - 1e-6 ? "|d| < s (đổi hướng)" : "|d| = s (đi thẳng 1 chiều)", 422, 166, d < s - 1e-6 ? cam : luc, "center", 13);
         return [["Quãng đường $s$", s, "m"], ["Độ dịch chuyển $|d|$", d, "m"], ["Tỉ số $|d|/s$", d / s, ""]];
@@ -2686,6 +2694,7 @@ function taoMoPhong10(h) {
       ],
       buoc: 0.5,
       tocDo: 1,
+      ketThuc: ([v, u, mode]) => mode ? 252 / (15 * abs(u + (mode === 1 ? v : -v))) : 88 / (15 * v),
       ve([v12, v23, mode], t) {
         const { xanh, luc, cam, muc, mo, nhat, doTham, nenDay } = C;
         // Hai bờ sông và dòng nước
@@ -2695,11 +2704,11 @@ function taoMoPhong10(h) {
         chu("Bờ Bắc", 60, 23, "white", "center", 12);
         chu("Bờ Nam", 60, 183, "white", "center", 12);
         // Dòng chảy động
-        const flowOff = (t * v23 * 16) % 64;
+        const flowOff = (t * v23 * 15) % 280;
         for (let r = 0; r < 3; r++) {
           const ry = 60 + r * 42;
           for (let i = 0; i < 4; i++) {
-            const fx = 28 + ((i * 76 + flowOff) % 280);
+            const fx = 28 + ((i * 70 + flowOff) % 280);
             if (v23 > 0) muiTen(fx, ry, min(fx + 22, 322), ry, nhat, 1.8);
           }
         }
@@ -2710,17 +2719,16 @@ function taoMoPhong10(h) {
         const vy = vy12;
         const v13 = hypot(vx, vy);
         const goc = v13 > 1e-6 ? atan2(vy, vx) * 180 / Math.PI : 0;
-        // Vị trí thuyền lặp mượt trong lòng sông
+        // Cùng tỉ lệ 15 px/m theo cả hai trục.
         let bx, by;
+        t = min(t, this.ketThuc([v12, v23, mode]));
         if (mode === 0) {
-          const frac = (t * v12 * 0.14) % 1;
-          by = 156 - frac * 106;
-          bx = clamp(48 + frac * (v23 / max(v12, 0.5)) * 120, 40, 304);
-          net(48, 156, bx, by, doTham, 1.5, true);
+          by = 147 - t * v12 * 15;
+          bx = 40 + t * v23 * 15;
+          net(40, 147, bx, by, doTham, 1.5, true);
         } else {
           by = 103;
-          const shift = ((vx * t * 18) % 240 + 240) % 240;
-          bx = 48 + shift;
+          bx = (vx < 0 ? 300 : 48) + vx * t * 15;
         }
         // Vẽ thân thuyền
         hop(bx - 14, by - 8, 28, 16, xanh, 6);
@@ -2728,19 +2736,22 @@ function taoMoPhong10(h) {
         // Sơ đồ tam giác vectơ bên phải
         hop(346, 14, 160, 178, nenDay, 10);
         chu("Tổng hợp vectơ", 426, 28, muc, "center", 14);
-        const ox = mode === 2 ? 452 : 374, oy = mode === 0 ? 154 : 106;
-        const sc = 8.5;
+        const ox = mode === 2 ? 452 : 368, oy = mode === 0 ? 154 : 70;
+        const sc = mode ? 7.8 : 9;
         const x1 = clamp(ox + vx12 * sc, 358, 496);
         const y1 = clamp(oy - vy12 * sc, 46, 178);
         const x2 = clamp(x1 + v23 * sc, 358, 496);
         const y2 = y1;
         muiTen(ox, oy, x1, y1, xanh, 2.8);
-        if (v23 > 0) muiTen(x1, y1, x2, y2, cam, 2.8);
-        if (v13 > 0.05) muiTen(ox, oy + (mode !== 0 ? 14 : 0), x2, y2 + (mode !== 0 ? 14 : 0), doTham, 3.2);
-        chu("v₁₂", clamp((ox + x1) / 2 - 12, 358, 492), clamp((oy + y1) / 2, 46, 176), xanh, "center", 12);
-        if (v23 > 0) chu("v₂₃", clamp((x1 + x2) / 2, 360, 492), clamp(y1 - 12, 44, 174), cam, "center", 12);
-        chu("v₁₃", clamp((ox + x2) / 2 + 12, 362, 492), clamp((oy + y2) / 2 + 16, 48, 182), doTham, "center", 12);
-        return [["Tốc độ tổng hợp $v_{13}$", v13, "m/s"], ["Góc vectơ $\\vec{v}_{13}$", goc, "°"], ["Độ dịch chuyển $d$", v13 * t, "m"]];
+        const yFlow = mode ? 108 : y1;
+        const ySum = mode ? 148 : oy;
+        if (mode) net(x1, oy, x1, yFlow, nhat, 1.5, true);
+        muiTen(x1, yFlow, x2, yFlow, cam, 2.8);
+        muiTen(ox, ySum, x2, mode ? ySum : y2, doTham, 3);
+        chu("v₁₂", mode ? (ox + x1) / 2 : ox - 11, mode ? 56 : (oy + y1) / 2, xanh, "center", 12);
+        chu(v23 ? "v₂₃" : "v₂₃ = 0", max(384, (x1 + x2) / 2), yFlow - 13, cam, "center", 12);
+        chu(v13 ? "v₁₃" : "v₁₃ = 0", mode ? (ox + x2) / 2 : x2 + 18, mode ? 164 : (oy + y2) / 2 + 9, doTham, "center", 12);
+        return [["Tốc độ tổng hợp $v_{13}$", v13, "m/s"], ["Góc vectơ $\\vec{v}_{13}$", v13 ? goc : "Không xác định", "°"], ["Độ dịch chuyển $d$", v13 * t, "m"]];
       },
       thu: String.raw`Chọn hướng vuông góc bờ với $v_{12} = 4\,\mathrm{m/s}, v_{23} = 3\,\mathrm{m/s}$, sau đó chuyển sang "Xuôi dòng" và "Ngược dòng". So sánh $v_{13}$ ở ba trường hợp.`,
       giai: String.raw`Vuông góc bờ: $v_{13} = \sqrt{4^2 + 3^2} = 5\,\mathrm{m/s}$. Xuôi dòng: $v_{13} = 4 + 3 = 7\,\mathrm{m/s}$. Ngược dòng: $v_{13} = 4 - 3 = 1\,\mathrm{m/s}$.`
@@ -2754,42 +2765,48 @@ function taoMoPhong10(h) {
       ],
       buoc: 0.2,
       tocDo: 1,
+      ketThuc: () => 8,
       ve([v0, a], t) {
+        const tMax = this.ketThuc();
+        t = min(t, tMax);
         const { xanh, luc, cam, muc, mo, nhat, doTham } = C;
         const v = v0 + a * t;
         const d = v0 * t + 0.5 * a * t * t;
         // Trên: đường chạy & xe
         net(24, 72, 496, 72, mo, 2.2);
+        const xCuoi = tMax * v0 + 0.5 * a * tMax ** 2;
+        const xDinh = a < 0 && -v0 / a < tMax ? -v0 * v0 / (2 * a) : 0;
+        const trai = Math.floor(min(0, xCuoi) / 5) * 5;
+        const buocX = max(1, Math.ceil((max(0, xCuoi, xDinh) - trai) / 8));
         for (let i = 0; i <= 8; i++) {
-          const tx = 44 + i * 54;
+          const tx = 68 + i * 48;
           net(tx, 68, tx, 76, nhat, 1.5);
-          chu(`${i * 10}m`, tx, 86, mo, "center", 11);
+          chu(`${trai + i * buocX} m`, tx, 86, mo, "center", 11);
         }
-        const carX = clamp(44 + d * 5.4, 38, 482);
+        const carX = 68 + (d - trai) * 48 / buocX;
         hop(carX - 20, 44, 40, 22, xanh, 6);
         cham(carX - 11, 68, 5, muc);
         cham(carX + 11, 68, 5, muc);
         // Vectơ v và a trên xe
-        const vLen = clamp(v * 3.5, -60, 60);
-        if (abs(vLen) > 3) muiTen(carX, 34, clamp(carX + vLen, 20, 500), 34, luc, 2.6);
+        const vLen = v * 1.08;
+        if (abs(vLen) > 0) muiTen(carX, 34, clamp(carX + vLen, 20, 500), 34, luc, 2.6);
         const aLen = clamp(a * 12, -50, 50);
         if (abs(aLen) > 3) muiTen(carX, 20, clamp(carX + aLen, 20, 500), 20, cam, 2.6);
         chu("v", 24, 34, luc, "left", 13);
         chu("a", 24, 20, cam, "left", 13);
-        const trangThai = abs(a) < 1e-6 ? "Thẳng đều" : (a * v > 0 ? "Nhanh dần đều" : (a * v < 0 ? "Chậm dần đều" : "Đổi chiều / bắt đầu"));
-        chu(trangThai, 496, 22, a * v < 0 ? cam : luc, "right", 13);
-        // Dưới: đồ thị v(t) từ 0 đến 5s
+        const trangThai = abs(a) < 1e-6 ? (v0 ? "Thẳng đều" : "Đứng yên") : (a * v > 0 ? "Nhanh dần đều" : (a * v < 0 ? "Chậm dần đều" : "Đổi chiều / bắt đầu"));
+        chu(trangThai, 312, 199, a * v < 0 ? cam : luc, "center", 12);
+        // Đồ thị v(t) trên toàn khoảng quan sát
         const gx = 56, gw = 416, gy = 148;
         muiTen(gx, 192, gx, 104, mo, 1.6);
         muiTen(gx, gy, 494, gy, mo, 1.6);
-        chu("v (m/s)", 86, 110, mo, "center", 12);
+        chu("v (m/s)", 28, 110, mo, "center", 12);
         chu("t (s)", 496, gy + 14, mo, "center", 12);
-        const vMax = max(14, abs(v0), abs(v0 + 5 * a));
+        const vMax = max(14, abs(v0), abs(v0 + tMax * a));
         const yOfV = vv => clamp(gy - (vv / vMax) * 38, 108, 190);
-        duong(gx, gw, u => yOfV(v0 + a * (5 * u)), xanh);
-        const tPlot = clamp(t, 0, 5);
-        const px = gx + (tPlot / 5) * gw;
-        const py = yOfV(v0 + a * tPlot);
+        duong(gx, gw, u => yOfV(v0 + a * tMax * u), xanh);
+        const px = gx + (t / tMax) * gw;
+        const py = yOfV(v);
         net(px, gy, px, py, doTham, 1.4, true);
         cham(px, py, 5, doTham);
         return [["Vận tốc $v$", v, "m/s"], ["Độ dịch chuyển $d$", d, "m"], ["Gia tốc $a$", a, "m/s²"]];
@@ -2799,7 +2816,7 @@ function taoMoPhong10(h) {
     },
 
     "L10-B04": {
-      moTa: "So sánh đồng thời đồ thị độ dịch chuyển d(t) (trái) và vận tốc v(t) (phải). Phần tô màu dưới đường v(t) có diện tích bằng đúng độ dịch chuyển d.",
+      moTa: "So sánh đồng thời đồ thị độ dịch chuyển d(t) (trái) và vận tốc v(t) (phải). Độ dịch chuyển bằng diện tích phần tô trên trục thời gian trừ diện tích phần nằm dưới trục.",
       bien: [
         ["Vận tốc đầu v₀", "m/s", 0, 10, 1, 2],
         ["Gia tốc a", "m/s²", -2, 4, 0.5, 2],
@@ -2825,13 +2842,13 @@ function taoMoPhong10(h) {
         const xT1 = lx + (tVal / 5) * lw, yT1 = yD(dNow);
         net(xT1, yD0, xT1, yT1, doTham, 1.4, true);
         cham(xT1, yT1, 5, doTham);
-        chu(`d = ${soDo(dNow)} m`, clamp(xT1, 78, 206), clamp(yT1 - 14, 28, 166), doTham, "center", 12);
+        chu(`d = ${soDo(dNow)} m`, 132, 190, doTham, "center", 12);
         // --- Phải: đồ thị v(t) và diện tích ---
         const rx = 294, rw = 190, ryTop = 30, ryBot = 172;
         const vMax = max(10, v0, vOf(5)), vMin = min(0, v0, vOf(5));
         const yV = vv => clamp(ryBot - ((vv - vMin) / (vMax - vMin)) * (ryBot - ryTop), ryTop, ryBot);
         const yV0 = yV(0);
-        chu("Đồ thị v – t (diện tích = d)", rx + rw / 2, 16, luc, "center", 14);
+        chu("Đồ thị v – t", rx + rw / 2, 16, luc, "center", 14);
         // Tô diện tích từ 0 đến tVal
         const xT2 = rx + (tVal / 5) * rw;
         daGiac([
@@ -2847,7 +2864,7 @@ function taoMoPhong10(h) {
         duong(rx, rw, u => yV(vOf(5 * u)), luc);
         net(xT2, yV0, xT2, yV(vNow), doTham, 1.5, true);
         cham(xT2, yV(vNow), 5, doTham);
-        chu(`S = ${soDo(dNow)} m`, clamp((rx + xT2) / 2, 330, 466), clamp((yV0 + yV((v0 + vNow) / 2)) / 2, 46, 166), cam, "center", 12);
+        chu(`Diện tích có dấu = ${soDo(dNow)} m`, 385, 190, cam, "center", 12);
         return [["Vận tốc $v(t)$", vNow, "m/s"], ["Độ dịch chuyển $d(t)$", dNow, "m"], ["Hệ số góc $a$", a, "m/s²"]];
       },
       thu: String.raw`Đặt $v_0 = 4\,\mathrm{m/s}, a = 2\,\mathrm{m/s^2}, t = 4\,\mathrm{s}$. Kiểm chứng diện tích hình thang trên đồ thị $v-t$ có bằng độ dịch chuyển $d$ trên đồ thị $d-t$ không?`,
@@ -2862,6 +2879,7 @@ function taoMoPhong10(h) {
       ],
       buoc: 0.1,
       tocDo: 1,
+      ketThuc: ([h, g]) => sqrt(2 * h / g),
       ve([h0, g], t) {
         const { xanh, luc, cam, muc, mo, nhat, doTham } = C;
         const tCham = sqrt(2 * h0 / g);
@@ -2922,6 +2940,10 @@ function taoMoPhong10(h) {
       ],
       buoc: 0.1,
       tocDo: 1,
+      ketThuc([v0, deg, h]) {
+        const vy = v0 * sin(deg * Math.PI / 180);
+        return (vy + sqrt(vy * vy + 20 * h)) / 10;
+      },
       ve([v0, deg, h0], t) {
         const { xanh, luc, cam, muc, mo, nhat, doTham } = C;
         const g = 10, rad = deg * Math.PI / 180;
@@ -2935,10 +2957,10 @@ function taoMoPhong10(h) {
         const vyCur = vy0 - g * tauCur;
         // Hệ tọa độ vẽ tự điều chỉnh tỷ lệ
         const ox = 46, oy = 178, plotW = 434, plotH = 148;
-        const xSpan = max(30, L * 1.12);
-        const ySpan = max(18, Hmax * 1.22);
-        const toX = xm => clamp(ox + (xm / xSpan) * plotW, ox, ox + plotW);
-        const toY = ym => clamp(oy - (ym / ySpan) * plotH, 24, oy);
+        const scale = min(plotW / max(1, L + 5), plotH / max(12, Hmax + 4), 16);
+        const toX = xm => ox + xm * scale;
+        const toY = ym => oy - ym * scale;
+        if (!tBay) chu("Tăng góc ném hoặc độ cao để vật bay", 260, 90, cam, "center", 14);
         net(24, oy, 498, oy, mo, 2.5);
         muiTen(ox, oy, ox, 20, mo, 1.5);
         chu("y", ox - 14, 24, mo, "center", 12);
@@ -2997,7 +3019,7 @@ function taoMoPhong10(h) {
         const Fx = F1 + F2 * cos(rad);
         const Fy = F2 * sin(rad);
         const F = hypot(Fx, Fy);
-        const ox = 168, oy = 158, sc = 9.5;
+        const ox = 148, oy = 158, sc = 9;
         const x1 = ox + F1 * sc, y1 = oy;
         const x2 = clamp(ox + F2 * cos(rad) * sc, 36, 360);
         const y2 = clamp(oy - F2 * sin(rad) * sc, 26, 170);
@@ -3008,20 +3030,21 @@ function taoMoPhong10(h) {
           net(x1, y1, xr, yr, nhat, 1.6, true);
           net(x2, y2, xr, yr, nhat, 1.6, true);
           cung(ox, oy, 26, -rad, 0, cam, 1.8);
-          chu(`${deg}°`, ox + 36 * cos(rad / 2), oy - 36 * sin(rad / 2), cam, "center", 12);
+          chu(`${deg}°`, ox + 26, oy + 19, cam, "center", 12);
         }
         // Ba vectơ lực
         muiTen(ox, oy, x1, y1, xanh, 3.2);
-        muiTen(ox, oy, x2, y2, luc, 3.2);
+        const hang = deg === 0 ? 34 : 0;
+        muiTen(ox, oy - hang, x2, y2 - hang, luc, 3.2);
         if (F > 0.05) {
-          const yOff = (deg === 0 || deg === 180) ? -14 : 0;
+          const yOff = (deg === 0 || deg === 180) ? -66 : 0;
           muiTen(ox, oy + yOff, xr, yr + yOff, doTham, 3.6);
         }
         cham(ox, oy, 4.5, muc);
         chu("O", ox - 12, oy + 12, muc, "center", 12);
-        chu(`F₁ = ${F1} N`, clamp((ox + x1) / 2, 180, 320), oy + 18, xanh, "center", 12);
-        chu(`F₂ = ${F2} N`, clamp(x2 - 14, 48, 340), clamp(y2 - 12, 16, 152), luc, "center", 12);
-        if (F > 0.05) chu(`F = ${soDo(F)} N`, clamp(xr + 18, 56, 368), clamp(yr - 12, 16, 146), doTham, "center", 13);
+        chu(`F₁ = ${F1} N`, 58, 16, xanh, "center", 13);
+        chu(`F₂ = ${F2} N`, 166, 16, luc, "center", 13);
+        chu(`F = ${soDo(F)} N`, 292, 16, doTham, "center", 13);
         // Bảng miêu tả bên phải
         hop(398, 18, 108, 170, nenDay, 10);
         chu("Giới hạn F", 452, 36, muc, "center", 13);
@@ -3038,18 +3061,20 @@ function taoMoPhong10(h) {
     },
 
     "L10-B08": {
-      moTa: "Khảo sát định luật II Newton: kéo vật khối lượng m trên sàn có lực cản F_c. Chạy đồng hồ để xem gia tốc a và vận tốc tăng thế nào.",
+      moTa: "Kéo vật khối lượng $m$ trên sàn có lực cản tối đa $F_c$. Thay đổi lực kéo để so sánh gia tốc. Bấm Chạy để xem vận tốc thay đổi theo thời gian.",
       bien: [
         ["Lực kéo F", "N", 0, 40, 2, 20],
         ["Khối lượng m", "kg", 1, 10, 1, 4],
-        ["Lực cản F_c", "N", 0, 20, 2, 4]
+        ["Lực cản tối đa", "N", 0, 20, 2, 4]
       ],
       buoc: 0.2,
       tocDo: 1,
+      ketThuc: ([F, m, Fc]) => F > Fc ? sqrt(30 * m / (F - Fc)) : 0,
       ve([F, m, Fc], t) {
         const { xanh, luc, cam, muc, mo, nhat, doTham } = C;
         const Fhl = max(0, F - Fc);
         const a = Fhl / m;
+        t = min(t, this.ketThuc([F, m, Fc]));
         const v = a * t;
         const fCanHien = min(F, Fc);
         // Sàn ngang và các vạch mốc
@@ -3057,8 +3082,8 @@ function taoMoPhong10(h) {
         for (let i = 0; i < 12; i++) net(26 + i * 42, 152, 16 + i * 42, 162, nhat, 1.4);
         // Khối vật kích thước tỉ lệ nhẹ theo m
         const bw = 44 + m * 3, bh = 36 + m * 2;
-        const shift = a > 0 ? ((0.5 * a * t * t * 18) % 320) : 0;
-        const cx = clamp(96 + shift, 76, 424);
+        const shift = a > 0 ? 0.5 * a * t * t * 18 : 0;
+        const cx = clamp(100 + shift, 76, 424);
         const by = 152 - bh;
         hop(cx - bw / 2, by, bw, bh, xanh, 8);
         chu(`${m} kg`, cx, by + bh / 2, "white", "center", 14);
@@ -3067,12 +3092,12 @@ function taoMoPhong10(h) {
         if (F > 0) {
           const xEnd = clamp(cx + bw / 2 + F * 2.2, cx + bw / 2 + 12, 502);
           muiTen(cx + bw / 2, cy, xEnd, cy, luc, 3.2);
-          chu(`F = ${F} N`, clamp((cx + bw / 2 + xEnd) / 2, 60, 480), cy - 16, luc, "center", 12);
+          chu(`F = ${F} N`, cx + bw / 2 + 5, cy - 16, luc, "left", 12);
         }
         if (fCanHien > 0) {
           const xEndL = clamp(cx - bw / 2 - fCanHien * 2.2, 18, cx - bw / 2 - 12);
           muiTen(cx - bw / 2, cy, xEndL, cy, cam, 3);
-          chu(`Fc = ${fCanHien} N`, clamp((cx - bw / 2 + xEndL) / 2, 46, 460), cy - 16, cam, "center", 12);
+          chu(`Cản ${fCanHien} N`, cx - bw / 2 - 5, cy - 16, cam, "right", 12);
         }
         if (a > 0) {
           const aEnd = clamp(cx + 16 + a * 6, cx + 22, 496);
@@ -3083,7 +3108,7 @@ function taoMoPhong10(h) {
         }
         // Thanh đo tỉ lệ gia tốc ở đáy
         chu("Thang gia tốc a (tối đa 40 m/s²)", 24, 182, mo, "left", 12);
-        thanh(236, 176, 256, clamp(a / 20, 0, 1), doTham);
+        thanh(236, 176, 256, clamp(a / 40, 0, 1), doTham);
         return [["Hợp lực $F_{\\text{hl}}$", Fhl, "N"], ["Gia tốc $a$", a, "m/s²"], ["Vận tốc $v(t)$", v, "m/s"]];
       },
       thu: String.raw`Đặt $F = 20\,\mathrm{N}, F_c = 4\,\mathrm{N}$. So sánh gia tốc $a$ khi tăng khối lượng $m$ từ $2\,\mathrm{kg}$ lên $8\,\mathrm{kg}$.`,
@@ -3091,10 +3116,10 @@ function taoMoPhong10(h) {
     },
 
     "L10-B09": {
-      moTa: "Điều chỉnh khối lượng riêng của vật ρ_v và chất lỏng ρ_l để quan sát điều kiện nổi, lơ lửng hay chìm và so sánh P với lực đẩy Archimedes F_A.",
+      moTa: String.raw`Điều chỉnh khối lượng riêng của vật $\rho_v$ và chất lỏng $\rho_l$ để quan sát điều kiện nổi, lơ lửng hay chìm. So sánh trọng lượng $P$ với lực đẩy Archimedes $F_A$.`,
       bien: [
-        ["KLR vật ρ_v", "kg/m³", 400, 2000, 100, 700],
-        ["KLR chất lỏng ρ_l", "kg/m³", 800, 1400, 100, 1000],
+        ["Khối lượng riêng vật", "kg/m³", 400, 2000, 100, 700],
+        ["Khối lượng riêng chất lỏng", "kg/m³", 800, 1400, 100, 1000],
         ["Thể tích vật V", "dm³", 1, 5, 0.5, 2]
       ],
       ve([rhoV, rhoL, Vdm]) {
@@ -3120,24 +3145,24 @@ function taoMoPhong10(h) {
         let by;
         if (noi) by = yNuoc - bSize * (1 - chimTiLe);
         else if (loLung) by = yNuoc + 22;
-        else by = ty + th - bSize - 3;
+        else by = yNuoc + 36;
         by = clamp(by, 30, ty + th - bSize - 3);
         hop(bx, by, bSize, bSize, cam, 6);
         const bcx = bx + bSize / 2, bcy = by + bSize / 2;
         chu(`${rhoV}`, bcx, bcy, "white", "center", 12);
-        // Mũi tên trọng lượng P (xuống) và F_A (lên)
-        const pLen = clamp(16 + P * 0.42, 16, 46);
-        const faLen = clamp(16 + Fa * 0.42, 16, 46);
-        muiTen(bcx - 10, bcy, bcx - 10, clamp(bcy + pLen, 30, 192), doTham, 2.8);
-        muiTen(bcx + 10, bcy, bcx + 10, clamp(bcy - faLen, 16, 178), luc, 2.8);
-        chu("P", bcx - 24, clamp(bcy + pLen * 0.6, 20, 190), doTham, "center", 13);
-        chu("F_A", bcx + 28, clamp(bcy - faLen * 0.6, 18, 186), luc, "center", 13);
+        // Mũi tên trọng lượng P (xuống) và Fₐ (lên)
+        const pLen = min(42, bcy - 12);
+        const faLen = pLen * Fa / P;
+        muiTen(bcx - 44, bcy, bcx - 44, clamp(bcy + pLen, 30, 192), doTham, 2.8);
+        muiTen(bcx + 44, bcy, bcx + 44, clamp(bcy - faLen, 16, 178), luc, 2.8);
+        chu("P", bcx - 58, clamp(bcy + pLen * 0.6, 20, 190), doTham, "center", 13);
+        chu("Fₐ", bcx + 58, clamp(bcy - faLen * 0.6, 18, 186), luc, "center", 13);
         // Bảng trạng thái bên phải
-        const tt = noi ? "Vật nổi trên mặt thoáng" : loLung ? "Vật lơ lửng trong chất lỏng" : "Vật chìm xuống đáy bể";
+        const tt = noi ? "Vật nổi trên mặt thoáng" : loLung ? "Vật lơ lửng trong chất lỏng" : "Vật đang chìm";
         chu(tt, 392, 34, noi ? luc : loLung ? xanh : doTham, "center", 14);
         chu(`Trọng lượng P = ${soDo(P)} N`, 292, 70, doTham, "left", 13);
         thanh(292, 82, 206, clamp(P / 100, 0, 1), doTham);
-        chu(`Lực đẩy F_A = ${soDo(Fa)} N`, 292, 118, luc, "left", 13);
+        chu(`Lực đẩy Fₐ = ${soDo(Fa)} N`, 292, 118, luc, "left", 13);
         thanh(292, 130, 206, clamp(Fa / 100, 0, 1), luc);
         chu(`Phần thể tích chìm: ${soDo(chimTiLe * 100)}%`, 292, 168, muc, "left", 13);
         return [["Trọng lượng $P$", P, "N"], ["Lực đẩy $F_A$", Fa, "N"], ["Phần chìm", chimTiLe * 100, "%"]];
@@ -3147,9 +3172,9 @@ function taoMoPhong10(h) {
     },
 
     "L10-B10": {
-      moTa: "Kéo tăng dần lực F_k tác dụng lên khối gỗ trên sàn nhám. Quan sát đồ thị lực ma sát chuyển từ ma sát nghỉ (tăng tuyến tính) sang ma sát trượt (không đổi).",
+      moTa: "Kéo tăng dần lực $F_k$ tác dụng lên khối gỗ trên sàn nhám. Quan sát đồ thị lực ma sát chuyển từ ma sát nghỉ (tăng tuyến tính) sang ma sát trượt (không đổi).",
       bien: [
-        ["Lực kéo F_k", "N", 0, 50, 1, 15],
+        ["Lực kéo", "N", 0, 50, 1, 15],
         ["Khối lượng m", "kg", 2, 10, 1, 5],
         ["Hệ số MS trượt μ", "", 0.1, 0.6, 0.05, 0.3]
       ],
@@ -3158,7 +3183,7 @@ function taoMoPhong10(h) {
         const g = 10, N = m * g;
         const Fmst = mu * N;
         const FmsnMax = 1.2 * mu * N;
-        const truot = Fk > FmsnMax;
+        const truot = Fk > FmsnMax + 1e-9;
         const Fms = truot ? Fmst : Fk;
         const a = truot ? (Fk - Fmst) / m : 0;
         // Trái: sơ đồ lực trên khối hộp
@@ -3176,21 +3201,21 @@ function taoMoPhong10(h) {
         if (Fk > 0) {
           const xR = clamp(cx + 28 + Fk * 1.6, cx + 40, 244);
           muiTen(cx + 28, cy, xR, cy, xanh, 3);
-          chu("F_k", clamp(xR - 8, 168, 240), cy - 16, xanh, "center", 12);
+          chu("Fₖ", clamp(xR - 8, 168, 240), cy - 16, xanh, "center", 12);
         }
         if (Fms > 0) {
           const xL = clamp(cx - 28 - Fms * 1.6, 18, cx - 40);
           muiTen(cx - 28, cy, xL, cy, cam, 3);
-          chu("F_ms", clamp(xL + 10, 24, 96), cy - 16, cam, "center", 12);
+          chu("Fₘₛ", clamp(xL + 10, 24, 96), cy - 16, cam, "center", 12);
         }
         chu(truot ? "Đang trượt (MS trượt)" : "Đứng yên (MS nghỉ)", 132, 24, truot ? doTham : luc, "center", 13);
-        // Phải: đồ thị F_ms theo F_k
+        // Phải: đồ thị Fₘₛ theo F_k
         const gx = 286, gw = 204, gy = 172, gh = 132;
-        chu("Đồ thị F_ms theo F_k", 388, 16, muc, "center", 14);
+        chu("Ma sát theo lực kéo", 388, 16, muc, "center", 14);
         muiTen(gx, gy, gx, 28, mo, 1.6);
         muiTen(gx, gy, 504, gy, mo, 1.6);
-        chu("F_ms", gx - 18, 36, mo, "center", 11);
-        chu("F_k", 500, gy + 14, mo, "center", 12);
+        chu("Fₘₛ", gx - 18, 36, mo, "center", 11);
+        chu("Fₖ", 500, gy + 14, mo, "center", 12);
         const fMaxPlot = max(50, FmsnMax * 1.15);
         const xOf = fv => clamp(gx + (fv / 50) * gw, gx, gx + gw);
         const yOf = fv => clamp(gy - (fv / fMaxPlot) * gh, 34, gy);
@@ -3227,7 +3252,7 @@ function taoMoPhong10(h) {
         const diff = M2 - M1;
         const canBang = abs(diff) < 1e-6;
         const tilt = clamp(diff * 0.045, -0.22, 0.22);
-        const ox = 260, oy = 112;
+        const ox = 260, oy = 87;
         // Giá đỡ hình tam giác
         daGiac([[ox, oy + 4], [ox - 24, 178], [ox + 24, 178]], nhat, mo, 2);
         net(64, 178, 456, 178, mo, 3);
@@ -3246,14 +3271,14 @@ function taoMoPhong10(h) {
         const p2x = ox + d2 * scD * cos(tilt), p2y = oy + d2 * scD * sin(tilt);
         // Vẽ dây treo và quả nặng P1 (trái)
         const w1 = 22 + P1 * 0.45, h1 = 18 + P1 * 0.35;
-        const b1y = clamp(p1y + 22, 36, 166 - h1);
+        const b1y = clamp(p1y + 12, 36, 178 - h1);
         net(p1x, p1y, p1x, b1y, mo, 2);
         hop(clamp(p1x - w1 / 2, 16, 480), b1y, w1, h1, xanh, 5);
         chu(`${P1}N`, clamp(p1x, 30, 490), b1y + h1 / 2, "white", "center", 11);
         chu(`d₁=${d1}`, clamp(p1x, 42, 236), clamp(p1y - 16, 18, 178), xanh, "center", 12);
         // Vẽ dây treo và quả nặng P2 (phải)
         const w2 = 22 + P2 * 0.45, h2 = 18 + P2 * 0.35;
-        const b2y = clamp(p2y + 22, 36, 166 - h2);
+        const b2y = clamp(p2y + 12, 36, 178 - h2);
         net(p2x, p2y, p2x, b2y, mo, 2);
         hop(clamp(p2x - w2 / 2, 16, 480), b2y, w2, h2, cam, 5);
         chu(`${P2}N`, clamp(p2x, 30, 490), b2y + h2 / 2, "white", "center", 11);
@@ -3268,7 +3293,7 @@ function taoMoPhong10(h) {
     },
 
     "L10-B12": {
-      moTa: "Treo quả nặng khối lượng m vào lò xo có độ cứng k. Quan sát độ giãn Δl trên thước đo (trái) và điểm đo trên đường thẳng Hooke F_đh = kΔl (phải).",
+      moTa: "Chạy để kích thích dao động nhỏ quanh vị trí cân bằng. Treo quả nặng khối lượng m vào lò xo có độ cứng k. Quan sát độ giãn Δl trên thước đo (trái) và điểm đo trên đường thẳng Hooke $F_{\\text{đh}} = k\\Delta l$ (phải).",
       bien: [
         ["Độ cứng k", "N/m", 20, 100, 10, 50],
         ["Khối lượng m", "kg", 0.2, 2, 0.2, 1]
@@ -3280,15 +3305,15 @@ function taoMoPhong10(h) {
         const g = 10, P = m * g;
         const dlEq = P / k; // tối đa 20/20 = 1.0 m
         const w = sqrt(k / m);
-        const osc = t > 0 ? 0.14 * dlEq * exp(-0.9 * t) * cos(w * t) : 0;
-        const dlCur = max(0.01, dlEq + osc);
+        const osc = 0.12 * dlEq * exp(-0.9 * t) * sin(w * t);
+        const dlCur = dlEq + osc;
         const Fdh = k * dlCur;
         // Trái: lò xo treo thẳng đứng và thước đo
         hop(70, 14, 110, 8, mo, 3);
         const sx = 125, yTop = 22, y0 = 64;
         net(66, y0, 194, y0, nhat, 1.5, true);
         chu("l₀", 54, y0, mo, "center", 12);
-        const yEnd = clamp(y0 + dlCur * 82, 72, 152);
+        const yEnd = y0 + dlCur * 72;
         // Vẽ lò xo dọc 12 vòng
         const segs = 12, dy = (yEnd - yTop) / segs;
         for (let i = 0; i < segs; i++) {
@@ -3299,22 +3324,22 @@ function taoMoPhong10(h) {
         // Quả nặng & vectơ lực
         hop(sx - 18, yEnd, 36, 26, xanh, 6);
         chu(`${soDo(m)}kg`, sx, yEnd + 13, "white", "center", 11);
-        const fArrow = clamp(12 + P * 1.1, 14, 34);
-        muiTen(sx - 28, yEnd + 13, sx - 28, clamp(yEnd + 13 - fArrow, 24, 178), luc, 2.5);
+        const fArrow = P * 1.65;
+        muiTen(sx - 28, yEnd + 13, sx - 28, clamp(yEnd + 13 - Fdh * 1.65, 24, 178), luc, 2.5);
         muiTen(sx + 28, yEnd + 13, sx + 28, clamp(yEnd + 13 + fArrow, 40, 198), doTham, 2.5);
-        chu("F_đh", sx - 44, clamp(yEnd + 13 - fArrow / 2, 24, 176), luc, "center", 11);
+        chu("F", sx - 44, clamp(yEnd + 13 - fArrow / 2, 24, 176), luc, "center", 11);
         chu("P", sx + 42, clamp(yEnd + 13 + fArrow / 2, 42, 192), doTham, "center", 11);
         // Dấu chỉ độ giãn Δl
         net(188, y0, 188, yEnd, cam, 2);
-        chu(`Δl=${soDo(dlEq * 100)}cm`, 196, clamp((y0 + yEnd) / 2, 40, 160), cam, "left", 11);
+        chu(`Δl=${soDo(dlCur * 100)}cm`, 196, clamp((y0 + yEnd) / 2, 40, 160), cam, "left", 11);
         // Phải: đồ thị Hooke F(Δl)
         const gx = 290, gw = 198, gy = 172, gh = 132;
-        chu("Đồ thị Hooke: F_đh = k·Δl", 390, 16, xanh, "center", 14);
+        chu("Định luật Hooke · F = kΔl", 390, 16, xanh, "center", 14);
         muiTen(gx, gy, gx, 28, mo, 1.6);
         muiTen(gx, gy, 504, gy, mo, 1.6);
         chu("F (N)", gx - 16, 36, mo, "center", 11);
         chu("Δl (m)", 494, gy + 15, mo, "center", 11);
-        const dlMaxAxis = 1.0, fMaxAxis = 24;
+        const dlMaxAxis = 1.15, fMaxAxis = 24;
         const xEndLine = gx + min(1, fMaxAxis / k / dlMaxAxis) * gw;
         const yEndLine = gy - min(1, (k * dlMaxAxis) / fMaxAxis) * gh;
         net(gx, gy, xEndLine, yEndLine, xanh, 2.8);
@@ -3323,7 +3348,7 @@ function taoMoPhong10(h) {
         net(px, gy, px, py, doTham, 1.4, true);
         net(gx, py, px, py, doTham, 1.4, true);
         cham(px, py, 5.5, doTham);
-        return [["Độ giãn cân bằng $\\Delta l$", dlEq * 100, "cm"], ["Lực đàn hồi $F_{\\text{đh}}$", Fdh, "N"], ["Trọng lượng $P$", P, "N"]];
+        return [["Độ giãn $\\Delta l$", dlCur * 100, "cm"], ["Lực đàn hồi $F_{\\text{đh}}$", Fdh, "N"], ["Trọng lượng $P$", P, "N"], ["Giãn khi cân bằng", dlEq * 100, "cm"]];
       },
       thu: String.raw`Giữ $m = 1\,\mathrm{kg}$ ($P = 10\,\mathrm{N}$) và tăng độ cứng $k$ từ $20\,\mathrm{N/m}$ lên $100\,\mathrm{N/m}$. Độ dốc đường đồ thị $F(\Delta l)$ và độ giãn $\Delta l$ thay đổi ra sao?`,
       giai: String.raw`Độ dốc đường thẳng tăng lên (lò xo cứng hơn) còn độ giãn cân bằng $\Delta l = \frac{P}{k}$ giảm $5$ lần từ $50\,\mathrm{cm}$ xuống còn $10\,\mathrm{cm}$.`
@@ -3348,32 +3373,32 @@ function taoMoPhong10(h) {
         // Mặt sàn
         net(24, 154, 496, 154, mo, 3);
         const xStart = 88;
-        const xEnd = clamp(xStart + d * 15, 118, 412);
+        const xEnd = xStart + d * 16;
         // Vị trí ban đầu (nét mờ) và vị trí mới
-        hop(xStart - 22, 118, 44, 34, nenDay, 6);
+        if (d >= 3) hop(xStart - 22, 118, 44, 34, nenDay, 6);
         hop(xEnd - 22, 118, 44, 34, xanh, 6);
-        chu("A", xStart, 135, mo, "center", 12);
+        if (d >= 3) chu("A", xStart, 135, mo, "center", 12);
         chu("B", xEnd, 135, "white", "center", 12);
         doDai(xStart, xEnd, 172, `d = ${d} m`, muc);
         // Vectơ lực F đặt tại tâm vật mới
-        const bx = xEnd, by = 128;
-        const fLen = 36 + F * 0.45;
+        const bx = xEnd, by = 108;
+        const fLen = F * 0.79;
         const fx = clamp(bx + fLen * cos(rad), 24, 498);
         const fy = clamp(by - fLen * sin(rad), 28, 152);
         net(bx, by, clamp(bx + 76, 40, 496), by, nhat, 1.5, true);
         muiTen(bx, by, fx, fy, doTham, 3.2);
         if (deg > 0 && deg < 180) {
           cung(bx, by, 24, -rad, 0, cam, 1.8);
-          chu(`${deg}°`, clamp(bx + 36 * cos(rad / 2), 34, 490), clamp(by - 36 * sin(rad / 2), 26, 146), cam, "center", 12);
+          chu(`${deg}°`, 32, 52, cam, "center", 13);
         }
         // Chiếu Fcosα
         if (abs(Fcos) > 0.5) {
           const fcx = clamp(bx + fLen * cos(rad), 24, 498);
           net(fx, fy, fcx, by, nhat, 1.4, true);
-          muiTen(bx, by, fcx, by, Fcos > 0 ? luc : cam, 3);
-          chu("F·cosα", clamp((bx + fcx) / 2, 46, 474), by + 16, Fcos > 0 ? luc : cam, "center", 12);
+          muiTen(bx, 88, fcx, 88, Fcos > 0 ? luc : cam, 3);
+          chu(`F·cosα = ${soDo(Fcos)} N`, 490, 190, Fcos > 0 ? luc : cam, "right", 13);
         }
-        chu(`F = ${F} N`, clamp(fx, 44, 476), clamp(fy - 14, 16, 136), doTham, "center", 12);
+        chu(`F = ${F} N`, 16, 18, doTham, "left", 13);
         chu(loai, 260, 22, abs(A) < 1e-6 ? mo : (A > 0 ? luc : cam), "center", 15);
         return [["Thành phần $F\\cos\\alpha$", Fcos, "N"], ["Công cơ học $A$", A, "J"], ["Tính chất", abs(A) < 1e-6 ? "Bằng 0" : (A > 0 ? "Phát động" : "Công cản"), ""]];
       },
@@ -3385,7 +3410,7 @@ function taoMoPhong10(h) {
       moTa: "Khảo sát máy nâng kéo kiện hàng khối lượng m lên cao h trong thời gian t với hiệu suất H. So sánh công suất có ích và công suất hao phí.",
       bien: [
         ["Khối lượng m", "kg", 50, 500, 50, 200],
-        ["Độ cao h", "m", 2, 20, 2, 10],
+        ["Độ cao h", "m", 2, 20, 1, 10],
         ["Thời gian t", "s", 2, 20, 1, 10],
         ["Hiệu suất H", "%", 40, 100, 5, 80]
       ],
@@ -3430,7 +3455,7 @@ function taoMoPhong10(h) {
     },
 
     "L10-B15": {
-      moTa: "Thay đổi khối lượng m, tốc độ v và độ cao h của vật để quan sát trực quan động năng W_đ = ½mv² và thế năng trọng trường W_t = mgh.",
+      moTa: "Thay đổi khối lượng m, tốc độ v và độ cao h của vật để quan sát trực quan động năng $W_{\\text{đ}} = \\frac12 mv^2$ và thế năng trọng trường $W_t = mgh$.",
       bien: [
         ["Khối lượng m", "kg", 0.5, 5, 0.5, 2],
         ["Tốc độ v", "m/s", 0, 20, 1, 10],
@@ -3460,13 +3485,13 @@ function taoMoPhong10(h) {
           muiTen(bx + 10, by, vEnd, by, luc, 2.8);
           chu(`v=${v}`, clamp((bx + 10 + vEnd) / 2, 130, 222), clamp(by - 14, 16, 160), luc, "center", 12);
         }
-        chu("Mốc W_t = 0", 180, 192, mo, "center", 11);
+        chu("Mốc thế năng = 0", 180, 192, mo, "center", 11);
         // Phải: biểu đồ thanh động năng, thế năng và cơ năng
         const wScale = max(500, W);
         chu("Phân tích năng lượng (J)", 382, 24, muc, "center", 14);
-        chu(`Động năng W_đ = ${soDo(Wd)} J`, 262, 58, luc, "left", 13);
+        chu(`Động năng = ${soDo(Wd)} J`, 262, 58, luc, "left", 13);
         thanh(262, 70, 236, clamp(Wd / wScale, 0, 1), luc);
-        chu(`Thế năng W_t = ${soDo(Wt)} J`, 262, 108, tim, "left", 13);
+        chu(`Thế năng = ${soDo(Wt)} J`, 262, 108, tim, "left", 13);
         thanh(262, 120, 236, clamp(Wt / wScale, 0, 1), tim);
         chu(`Cơ năng W = ${soDo(W)} J`, 262, 158, doTham, "left", 13);
         thanh(262, 170, 236, clamp(W / wScale, 0, 1), doTham);
@@ -3477,7 +3502,7 @@ function taoMoPhong10(h) {
     },
 
     "L10-B16": {
-      moTa: "Thả vật trượt trên máng cong hình parabol từ độ cao h₀. So sánh sự chuyển hóa W_t ↔ W_đ khi bỏ qua ma sát (cơ năng bảo toàn) và khi có ma sát (tỏa nhiệt Q).",
+      moTa: "Thả vật trượt trên máng cong hình parabol từ độ cao h₀. So sánh sự chuyển hóa giữa thế năng và động năng khi bỏ qua ma sát (cơ năng bảo toàn) và khi có ma sát (tỏa nhiệt Q).",
       bien: [
         ["Độ cao thả h₀", "m", 2, 10, 1, 8],
         ["Khối lượng m", "kg", 1, 5, 1, 2],
@@ -3488,9 +3513,26 @@ function taoMoPhong10(h) {
       ve([h0, m, coMS], t) {
         const { xanh, luc, cam, tim, muc, mo, nhat, doTham, nenThanh } = C;
         const g = 10, W0 = m * g * h0;
-        const damp = coMS ? exp(-0.18 * t) : 1;
-        const omega = 2.2;
-        const uPos = -damp * cos(omega * t); // trong [-1, 1]
+        // Máng y = h₀ (x/L)². Dùng x/L = −r cos θ và vận tốc dọc máng
+        // v = √(2gh₀) r sin θ để bảo toàn cơ năng khi không có lực cản.
+        const L = 124 / 14, can = coMS ? 0.36 : 0;
+        const v0 = sqrt(2 * g * h0);
+        const vanTocPha = (r, pha) => v0 / hypot(L, 2 * h0 * r * cos(pha)) - can * sin(pha) * cos(pha);
+        let state = this.trangThai;
+        if (!state || state.h0 !== h0 || state.can !== can || t < state.t) {
+          state = this.trangThai = { h0, can, t: 0, r: 1, pha: 0 };
+        }
+        // Tích phân theo bước nhỏ, chỉ tính phần thời gian mới.
+        while (state.t < t) {
+          const dt = min(1 / 120, t - state.t);
+          const { r, pha } = state;
+          const goc = pha + dt * vanTocPha(r, pha) / 2;
+          const suyGiam = exp(-can * dt * sin(goc) ** 2);
+          state.pha += dt * vanTocPha(r * sqrt(suyGiam), goc);
+          state.r *= suyGiam;
+          state.t += dt;
+        }
+        const damp = state.r, uPos = -damp * cos(state.pha);
         const hCur = h0 * uPos * uPos;
         const Wt = m * g * hCur;
         const Wco = W0 * damp * damp;
@@ -3525,8 +3567,8 @@ function taoMoPhong10(h) {
         // Phải: 3 cột năng lượng đứng (W_đ, W_t, Q)
         chu("Chuyển hóa năng lượng", 408, 22, muc, "center", 14);
         const bars = [
-          ["W_đ", Wd / max(W0, 1), luc, 336],
-          ["W_t", Wt / max(W0, 1), tim, 394],
+          ["Động", Wd / max(W0, 1), luc, 336],
+          ["Thế", Wt / max(W0, 1), tim, 394],
           ["Nhiệt", Q / max(W0, 1), cam, 452]
         ];
         for (const [label, frac, mau, xB] of bars) {
@@ -3547,7 +3589,7 @@ function taoMoPhong10(h) {
       bien: [
         ["Khối lượng m", "kg", 0.5, 4, 0.5, 1],
         ["Vận tốc đầu v₁", "m/s", 0, 15, 1, 2],
-        ["Lực đẩy F", "N", 2, 30, 2, 10],
+        ["Lực đẩy F", "N", 2, 30, 1, 10],
         ["Thời gian Δt", "s", 0.2, 2, 0.2, 1]
       ],
       ve([m, v1, F, dt]) {
@@ -3561,7 +3603,7 @@ function taoMoPhong10(h) {
         // Trước tác dụng lực
         hop(38, 34, 44, 34, xanh, 6);
         chu(`${soDo(m)}kg`, 60, 51, "white", "center", 11);
-        const l1 = clamp(16 + p1 * 1.1, 16, 78);
+        const l1 = p1 * 1.1;
         if (p1 > 0.1) muiTen(84, 51, 84 + l1, 51, xanh, 2.8);
         chu(`p₁ = ${soDo(p1)}`, 96, 28, xanh, "center", 12);
         // Xung lực J ở giữa
@@ -3570,7 +3612,7 @@ function taoMoPhong10(h) {
         // Sau tác dụng lực
         hop(312, 34, 44, 34, luc, 6);
         chu(`${soDo(m)}kg`, 334, 51, "white", "center", 11);
-        const l2 = clamp(20 + p2 * 1.1, 20, 120);
+        const l2 = p2 * 1.1;
         muiTen(358, 51, min(490, 358 + l2), 51, luc, 3);
         chu(`p₂ = ${soDo(p2)}`, 406, 28, luc, "center", 12);
         // Nửa dưới: đồ thị F – t và diện tích xung lượng
@@ -3580,10 +3622,10 @@ function taoMoPhong10(h) {
         chu("F (N)", 36, 108, mo, "center", 12);
         chu("t (s)", 486, gy + 12, mo, "center", 12);
         const wRect = clamp((dt / 2) * gw, 10, gw);
-        const hRect = clamp((F / 30) * gh, 6, gh);
+        const hRect = (F / 30) * gh;
         hop(gx + 1, gy - hRect, wRect, hRect - 1, cam, 2);
-        chu(`Diện tích = J = ${soDo(J)} N·s`, clamp(gx + wRect / 2, 146, 420), clamp(gy - hRect / 2, 118, 174), "white", "center", 12);
-        chu(`Δt = ${soDo(dt)} s`, clamp(gx + wRect, 90, 456), 196, mo, "center", 11);
+        chu(`Diện tích = J = ${soDo(J)} N·s`, 260, 86, muc, "center", 12);
+        chu(`Δt = ${soDo(dt)} s`, clamp(gx + wRect, 90, 434), 196, mo, "center", 11);
         return [["Xung lượng $J = \\Delta p$", J, "N·s"], ["Động lượng sau $p_2$", p2, "kg·m/s"], ["Vận tốc sau $v_2$", v2, "m/s"]];
       },
       thu: String.raw`So sánh hai cách tạo cùng xung lượng $J = 10\,\mathrm{N\cdot s}$: lực lớn $F = 25\,\mathrm{N}$ trong $\Delta t = 0{,}4\,\mathrm{s}$ và lực nhỏ $F = 10\,\mathrm{N}$ trong $\Delta t = 1\,\mathrm{s}$.`,
@@ -3600,6 +3642,11 @@ function taoMoPhong10(h) {
       ],
       buoc: 0.1,
       tocDo: 1,
+      ketThuc([mem, m1, m2, v1]) {
+        const v2 = (mem ? 1 : 2) * m1 * v1 / (m1 + m2);
+        const lui = mem ? 0 : max(0, (m2 - m1) * v1 / (m1 + m2));
+        return 1 + min((220 - 4 * m2) / (18 * v2), (184 - 2 * m1) / (18 * lui));
+      },
       ve([mem, m1, m2, v1], t) {
         const { xanh, luc, cam, muc, mo, nhat, doTham } = C;
         const pTruoc = m1 * v1;
@@ -3617,9 +3664,9 @@ function taoMoPhong10(h) {
           x1 = clamp(xc - w1 / 2 - (tc - t) * v1 * 18, 38, xc - w1 / 2);
           x2 = xc + w2 / 2;
         } else {
-          const dtAfter = t - tc;
-          x1 = clamp(xc - w1 / 2 + v1p * dtAfter * 18, 38, 466 - w1 / 2);
-          x2 = mem ? clamp(x1 + (w1 + w2) / 2, 48, 482 - w2 / 2) : clamp(xc + w2 / 2 + v2p * dtAfter * 18, 48, 482 - w2 / 2);
+          const dtAfter = min(t, this.ketThuc([mem, m1, m2, v1])) - tc;
+          x1 = xc - w1 / 2 + v1p * dtAfter * 18;
+          x2 = xc + w2 / 2 + v2p * dtAfter * 18;
         }
         // Vẽ 2 xe
         hop(x1 - w1 / 2, yRail - 36, w1, 34, xanh, 6);
@@ -3663,7 +3710,7 @@ function taoMoPhong10(h) {
         const ang = theta % tau;
         // Quỹ đạo tròn bên trái
         const cx = 148, cy = 104;
-        const Rpx = clamp(28 + r * 12, 34, 76);
+        const Rpx = 24 + r * 11;
         vong(cx, cy, Rpx, nhat, 2);
         net(cx, cy, cx + Rpx, cy, nhat, 1.4, true);
         // Cung góc đã quét
@@ -3675,8 +3722,8 @@ function taoMoPhong10(h) {
         cham(bx, by, 7.5, doTham);
         // Vectơ vận tốc tiếp tuyến (vuông góc bán kính, hướng ngược chiều kim đồng hồ)
         const vLen = clamp(18 + v * 3.2, 20, 56);
-        const tx = clamp(bx + vLen * sin(ang) * -1, 14, 286);
-        const ty = clamp(by - vLen * cos(ang), 14, 192);
+        const tx = bx - vLen * sin(ang);
+        const ty = by - vLen * cos(ang);
         muiTen(bx, by, tx, ty, luc, 2.8);
         chu("O", cx - 12, cy + 12, mo, "center", 12);
         chu("v", clamp(tx + 8, 18, 284), clamp(ty, 16, 190), luc, "center", 12);
@@ -3686,7 +3733,7 @@ function taoMoPhong10(h) {
         chu(`Chu kì T = 2π/ω = ${soDo(T)} s`, 306, 68, xanh, "left", 13);
         chu(`Tần số f = 1/T = ${soDo(1 / T)} Hz`, 306, 94, luc, "left", 13);
         chu(`Tốc độ dài v = ωr = ${soDo(v)} m/s`, 306, 120, cam, "left", 13);
-        chu(`Cung đã đi s = rθ = ${soDo(r * theta)} m`, 306, 146, doTham, "left", 13);
+        chu(`Cung s = ${soDo(r * theta)} m`, 306, 146, doTham, "left", 13);
         thanh(306, 164, 184, clamp(v / 16, 0, 1), luc);
         return [["Tốc độ dài $v$", v, "m/s"], ["Chu kì $T$", T, "s"], ["Góc quay $\\theta$", theta, "rad"]];
       },
@@ -3695,7 +3742,7 @@ function taoMoPhong10(h) {
     },
 
     "L10-B20": {
-      moTa: "Quan sát lực hướng tâm F_ht (đỏ) và gia tốc hướng tâm a_ht (cam) luôn hướng vào tâm quỹ đạo tròn, vuông góc với vectơ vận tốc tiếp tuyến v (xanh lục).",
+      moTa: "Quan sát lực hướng tâm Fₕₜ (đỏ) và gia tốc hướng tâm aₕₜ cùng phương, luôn hướng vào tâm quỹ đạo tròn, vuông góc với vectơ vận tốc tiếp tuyến v (xanh lục).",
       bien: [
         ["Khối lượng m", "kg", 0.5, 5, 0.5, 2],
         ["Tốc độ dài v", "m/s", 2, 12, 1, 6],
@@ -3711,7 +3758,7 @@ function taoMoPhong10(h) {
         const ang = (w * t) % tau;
         // Quỹ đạo tròn bên trái
         const cx = 148, cy = 104;
-        const Rpx = clamp(34 + r * 7.5, 41, 79);
+        const Rpx = 26 + r * 7;
         vong(cx, cy, Rpx, nhat, 2.2);
         const bx = cx + Rpx * cos(-ang);
         const by = cy + Rpx * sin(-ang);
@@ -3720,24 +3767,24 @@ function taoMoPhong10(h) {
         cham(bx, by, 7.5, xanh);
         // Vectơ vận tốc tiếp tuyến
         const vLen = clamp(18 + v * 2.8, 20, 52);
-        const tx = clamp(bx - vLen * sin(ang), 14, 286);
-        const ty = clamp(by - vLen * cos(ang), 14, 192);
+        const tx = bx - vLen * sin(ang);
+        const ty = by - vLen * cos(ang);
         muiTen(bx, by, tx, ty, luc, 2.6);
         // Vectơ lực hướng tâm hướng thẳng về tâm O
         const fLen = clamp(18 + sqrt(Fht) * 2.8, 20, Rpx - 8);
         const fx = bx + (cx - bx) * (fLen / Rpx);
         const fy = by + (cy - by) * (fLen / Rpx);
         muiTen(bx, by, fx, fy, doTham, 3.2);
-        chu("F_ht", clamp((bx + fx) / 2 + 12, 22, 278), clamp((by + fy) / 2, 18, 190), doTham, "center", 12);
+        chu("Fₕₜ", (bx + fx) / 2 + 15 * sin(ang), (by + fy) / 2 + 15 * cos(ang), doTham, "center", 12);
         chu("v", clamp(tx + 8, 18, 282), clamp(ty, 16, 190), luc, "center", 12);
         // Bảng thanh đo bên phải
         hop(292, 18, 212, 170, nenDay, 10);
         chu("Độ lớn hướng tâm", 398, 36, muc, "center", 14);
-        chu(`a_ht = v²/r = ${soDo(aht)} m/s²`, 306, 70, cam, "left", 13);
+        chu(`aₕₜ = v²/r = ${soDo(aht)} m/s²`, 306, 70, cam, "left", 13);
         thanh(306, 82, 184, clamp(aht / 144, 0, 1), cam);
-        chu(`F_ht = mv²/r = ${soDo(Fht)} N`, 306, 122, doTham, "left", 13);
-        thanh(306, 134, 184, clamp(Fht / 300, 0, 1), doTham);
-        chu("F_ht ⊥ v (không sinh công)", 398, 170, mo, "center", 12);
+        chu(`Fₕₜ = mv²/r = ${soDo(Fht)} N`, 306, 122, doTham, "left", 13);
+        thanh(306, 134, 184, clamp(Fht / 720, 0, 1), doTham);
+        chu("Fₕₜ ⊥ v (không sinh công)", 398, 170, mo, "center", 12);
         return [["Gia tốc $a_{\\text{ht}}$", aht, "m/s²"], ["Lực hướng tâm $F_{\\text{ht}}$", Fht, "N"], ["Tốc độ góc $\\omega$", w, "rad/s"]];
       },
       thu: String.raw`Giữ $m = 2\,\mathrm{kg}, r = 2\,\mathrm{m}$ rồi tăng tốc độ $v$ từ $4\,\mathrm{m/s}$ lên $8\,\mathrm{m/s}$. Gia tốc và lực hướng tâm tăng bao nhiêu lần?`,
@@ -3753,6 +3800,8 @@ function taoMoPhong10(h) {
         ["Hệ số ma sát μ", "", 0.2, 0.8, 0.1, 0.5]
       ],
       buoc: 0.05,
+      anDieuKhien: ([mode]) => mode ? [3] : [],
+      ketThuc: ([mode]) => mode ? 0 : Infinity,
       tocDo: 1,
       ve([mode, v, r, mu], t) {
         const { xanh, luc, cam, muc, mo, nhat, doTham, nenDay } = C;
@@ -3768,7 +3817,7 @@ function taoMoPhong10(h) {
           cung(cx, cy, Rpx + 14, -2.55, -0.58, nhat, 26);
           cung(cx, cy, Rpx + 14, -2.55, -0.58, mo, 1.5);
           // Xe chạy dọc theo cung tròn
-          const prog = (t * v * 0.05) % 1;
+          const prog = (t * v / (1.72 * r)) % 1;
           const ang = -2.42 + prog * 1.72;
           const drift = anToan ? 0 : prog * 24;
           const carR = min(Rpx + 14 + drift, 174);
@@ -3782,11 +3831,11 @@ function taoMoPhong10(h) {
           // Bảng thông tin bên phải
           hop(300, 18, 206, 170, nenDay, 10);
           chu(anToan ? "AN TOÀN — BÁM ĐƯỜNG" : "TRƯỢT VĂNG NGOÀI!", 403, 38, anToan ? luc : doTham, "center", 13);
-          chu(`v_max = √(μgr) = ${soDo(vmax)} m/s`, 312, 72, muc, "left", 12);
-          chu(`F_ht cần: ${soDo(Fht / 1000)} kN`, 312, 102, doTham, "left", 12);
-          thanh(312, 114, 182, clamp(Fht / 16000, 0, 1), doTham);
-          chu(`F_ms max: ${soDo(FmsMax / 1000)} kN`, 312, 144, luc, "left", 12);
-          thanh(312, 156, 182, clamp(FmsMax / 16000, 0, 1), luc);
+          chu(`vₘₐₓ = √(μgr) = ${soDo(vmax)} m/s`, 312, 72, muc, "left", 12);
+          chu(`Lực cần: ${soDo(Fht / 1000)} kN`, 312, 102, doTham, "left", 12);
+          thanh(312, 114, 182, clamp(Fht / 30000, 0, 1), doTham);
+          chu(`Ma sát tối đa: ${soDo(FmsMax / 1000)} kN`, 312, 144, luc, "left", 12);
+          thanh(312, 156, 182, clamp(FmsMax / 30000, 0, 1), luc);
           return [["Tốc độ tối đa $v_{\\max}$", vmax, "m/s"], ["$F_{\\text{ht}}$ yêu cầu", Fht / 1000, "kN"], ["Trạng thái", anToan ? "An toàn" : "Bị trượt!", ""]];
         } else {
           // Chế độ 1: Xe qua đỉnh cầu vồng
@@ -3797,14 +3846,13 @@ function taoMoPhong10(h) {
           // Vẽ vòm cầu
           const cx = 152, cy = 200, Rpx = 128;
           cung(cx, cy, Rpx, -2.35, -0.79, mo, 8);
-          const prog = (t * v * 0.045) % 1;
-          const ang = -2.22 + prog * 1.30;
+          const ang = -Math.PI / 2;
           const bx = clamp(cx + (Rpx + 10) * cos(ang), 30, 276);
           const by = clamp(cy + (Rpx + 10) * sin(ang), 24, 174);
           hopNghieng(bx, by, 28, 14, ang + Math.PI / 2, bam ? xanh : doTham, muc);
           // Trọng lực P xuống và phản lực N lên tại vị trí xe
           muiTen(bx, by, bx, clamp(by + 34, 30, 194), doTham, 2.5);
-          if (N > 100) muiTen(bx, by, bx, clamp(by - 34 * (N / (m * g)), 14, 178), luc, 2.5);
+          if (N > 0) muiTen(bx, by, bx, clamp(by - 34 * (N / (m * g)), 14, 178), luc, 2.5);
           // Bảng thông tin bên phải
           hop(300, 18, 206, 170, nenDay, 10);
           chu(bam ? "XE BÁM MẶT CẦU" : "MẤT TIẾP XÚC (N = 0)!", 403, 38, bam ? luc : doTham, "center", 13);
@@ -3821,7 +3869,7 @@ function taoMoPhong10(h) {
     },
 
     "L10-B22": {
-      moTa: "Chọn chất liệu (khối lượng riêng ρ), thể tích V và diện tích mặt tiếp xúc S để quan sát độ lún của tấm đệm tỉ lệ với áp suất p = P/S.",
+      moTa: "Chọn chất liệu (khối lượng riêng ρ), thể tích V và diện tích mặt tiếp xúc S để quan sát độ lún minh họa tăng theo áp suất p = P/S.",
       bien: [
         ["Chất liệu (kg/m³)", ["Gỗ (600)", "Nhôm (2700)", "Sắt (7800)", "Đồng (8900)"], 2],
         ["Thể tích V", "dm³", 1, 10, 1, 4],
@@ -3840,7 +3888,7 @@ function taoMoPhong10(h) {
         const yPad = 158;
         const bw = clamp(42 + (Scm / 500) * 116, 44, 158);
         const bh = clamp(32 + (Vdm / (Scm / 50)) * 34, 30, 96);
-        const indent = clamp((p / 50000) * 18, 1, 18);
+        const indent = 18 * sqrt(p / 178000);
         const bx = 136 - bw / 2;
         const by = clamp(yPad + indent - bh, 24, yPad + indent - 26);
         // Vẽ đệm bị lún ở giữa
@@ -3861,7 +3909,7 @@ function taoMoPhong10(h) {
         chu(`Áp lực P = ${soDo(P)} N`, 284, 96, xanh, "left", 13);
         thanh(284, 108, 204, clamp(P / 890, 0, 1), xanh);
         chu(`Áp suất p = ${soDo(p / 1000)} kPa`, 284, 140, doTham, "left", 13);
-        thanh(284, 152, 204, clamp(p / 60000, 0, 1), doTham);
+        thanh(284, 152, 204, clamp(p / 178000, 0, 1), doTham);
         return [["Khối lượng $m$", m, "kg"], ["Áp lực $P$", P, "N"], ["Áp suất $p$", p / 1000, "kPa"]];
       },
       thu: String.raw`Giữ khối Sắt $V = 4\,\mathrm{dm^3}$ không đổi và giảm diện tích mặt tiếp xúc $S$ từ $400\,\mathrm{cm^2}$ xuống $100\,\mathrm{cm^2}$. Áp lực $P$ và áp suất $p$ thay đổi ra sao?`,
@@ -3882,7 +3930,7 @@ function taoMoPhong10(h) {
         const kBoost = S2 / S1;
         const pDepth = 100000 + 1000 * 10 * hDepth; // Pa
         // --- Trái: Máy ép thủy lực chữ U ---
-        chu("Máy ép thủy lực (Pascal)", 152, 16, xanh, "center", 13);
+        chu("Máy ép thủy lực (Pascal)", 152, 192, xanh, "center", 13);
         const w1 = clamp(18 + S1 * 2.2, 22, 40);
         const w2 = clamp(44 + S2 * 0.56, 54, 100);
         const x1 = 44, x2 = 166;
@@ -3917,7 +3965,7 @@ function taoMoPhong10(h) {
         const yProbe = clamp(ySurf + (hDepth / 15) * (yBot - ySurf - 12), ySurf + 8, yBot - 12);
         net(bx + 36, ySurf, bx + 36, yProbe, cam, 1.8, true);
         cham(bx + 36, yProbe, 6, doTham);
-        chu(`h = ${hDepth} m`, bx + 54, clamp((ySurf + yProbe) / 2, 52, 166), cam, "left", 12);
+        chu(`h = ${hDepth} m`, bx + 30, 192, cam, "left", 12);
         chu(`${soDo(pDepth / 1000)} kPa`, bx + 114, clamp(yProbe, 54, 168), doTham, "center", 12);
         chu("p₀ = 100 kPa", 404, 34, mo, "center", 11);
         return [["Lực nâng $F_2$", F2, "N"], ["Khuếch đại $S_2/S_1$", kBoost, "lần"], ["Áp suất $p(h)$", pDepth / 1000, "kPa"]];
@@ -3927,7 +3975,7 @@ function taoMoPhong10(h) {
     },
 
     "L10-B24": {
-      moTa: "Thực hành tổng hợp cơ học: thả vật khối lượng m trên mặt phẳng nghiêng góc α có hệ số ma sát μ. Quan sát phân tích trọng lực P thành Pₓ, Pᵧ và gia tốc trượt xuống dốc.",
+      moTa: "Thực hành tổng hợp cơ học: thả vật khối lượng m trên mặt phẳng nghiêng góc α có hệ số ma sát μ. Quan sát phân tích trọng lực P thành Pₓ, Pᵧ và gia tốc trượt xuống dốc trên đoạn đường 6 m.",
       bien: [
         ["Góc nghiêng α", "°", 15, 60, 5, 30],
         ["Hệ số ma sát μ", "", 0, 0.6, 0.05, 0.2],
@@ -3935,6 +3983,10 @@ function taoMoPhong10(h) {
       ],
       buoc: 0.1,
       tocDo: 1,
+      ketThuc([deg, mu]) {
+        const rad = deg * Math.PI / 180, a = 10 * (sin(rad) - mu * cos(rad));
+        return a > 1e-6 ? sqrt(12 / a) : 0;
+      },
       ve([deg, mu, m], t) {
         const { xanh, luc, cam, muc, mo, nhat, doTham, nenDay } = C;
         const g = 10, rad = deg * Math.PI / 180;
@@ -3945,10 +3997,11 @@ function taoMoPhong10(h) {
         const truot = Px > FmsMax + 1e-6;
         const Fms = truot ? FmsMax : Px;
         const a = truot ? (Px - Fms) / m : 0;
+        t = min(t, this.ketThuc([deg, mu]));
         const v = a * t;
         // Hình học mặt phẳng nghiêng bên trái
         const baseY = 180, rightX = 320;
-        const rampLen = 220;
+        const rampLen = min(250, 134 / sin(rad));
         const topX = clamp(rightX - rampLen * cos(rad), 52, 260);
         const topY = clamp(baseY - rampLen * sin(rad), 24, 150);
         daGiac([[topX, baseY], [rightX, baseY], [topX, topY]], nenDay, mo, 2.2);
@@ -3957,7 +4010,7 @@ function taoMoPhong10(h) {
         chu(`${deg}°`, rightX - 42, baseY - 12, cam, "center", 11);
         // Vị trí vật trượt dọc theo mặt nghiêng từ gần đỉnh xuống chân dốc
         const distMax = rampLen - 54;
-        const sSlide = truot ? min(distMax, 0.5 * a * t * t * 18) : 0;
+        const sSlide = truot ? min(distMax, 0.5 * a * t * t * distMax / 6) : 0;
         const sPos = 28 + sSlide;
         const ux = cos(rad), uy = sin(rad); // đơn vị xuống dốc
         const nx = sin(rad), ny = -cos(rad); // pháp tuyến hướng lên ngoài dốc
@@ -3965,13 +4018,12 @@ function taoMoPhong10(h) {
         const cy = clamp(topY + uy * sPos + ny * 14, 24, 172);
         hopNghieng(cx, cy, 32, 22, rad, xanh, muc);
         // Các vectơ lực trên vật: P (đỏ xuống), N (lục vuông góc), F_ms (cam ngược dốc), P_x (xanh dọc dốc)
-        const scF = 0.65;
-        const pLen = clamp(18 + P * scF, 18, 48);
-        muiTen(cx, cy, cx, clamp(cy + pLen, 20, 194), doTham, 2.6);
-        const nLen = clamp(16 + N * scF, 16, 44);
-        muiTen(cx, cy, clamp(cx + nx * nLen, 16, 336), clamp(cy + ny * nLen, 14, 188), luc, 2.5);
-        if (Fms > 0.2) {
-          const fLen = clamp(14 + Fms * scF, 14, 42);
+        const scF = min(38, (cy - 10) / cos(rad) ** 2, 192 - cy) / P;
+        const pLen = P * scF, nLen = N * scF, fLen = Fms * scF;
+        muiTen(cx, cy, cx, cy + pLen, doTham, 2.6);
+        muiTen(cx, cy, cx + nx * nLen, cy + ny * nLen, luc, 2.5);
+        muiTen(cx, cy, cx + ux * Px * scF, cy + uy * Px * scF, xanh, 2.5);
+        if (Fms > 0) {
           muiTen(cx, cy, clamp(cx - ux * fLen, 16, 336), clamp(cy - uy * fLen, 14, 188), cam, 2.5);
         }
         // Bảng so sánh P_x và F_ms bên phải
@@ -3979,7 +4031,7 @@ function taoMoPhong10(h) {
         chu(truot ? "TRƯỢT XUỐNG DỐC" : "ĐỨNG YÊN (tan α ≤ μ)", 426, 34, truot ? doTham : luc, "center", 12);
         chu(`Pₓ = ${soDo(Px)} N`, 358, 66, xanh, "left", 12);
         thanh(358, 78, 136, clamp(Px / 70, 0, 1), xanh);
-        chu(`F_ms = ${soDo(Fms)} N`, 358, 110, cam, "left", 12);
+        chu(`Ma sát = ${soDo(Fms)} N`, 358, 110, cam, "left", 12);
         thanh(358, 122, 136, clamp(Fms / 70, 0, 1), cam);
         chu(`N = ${soDo(N)} N`, 358, 152, luc, "left", 12);
         chu(`a = ${soDo(a)} m/s²`, 358, 174, doTham, "left", 13);
@@ -7428,15 +7480,16 @@ function taoMoPhong12(h) {
       moTa: String.raw`So sánh trực quan thang Celsius ($^{\circ}\mathrm{C}$) và thang Kelvin ($\mathrm{K}$). Bên phải minh họa mức độ chuyển động nhiệt của phân tử theo $T$.`,
       bien: [
         ["Nhiệt độ t", "°C", -273, 150, 1, 27],
-        ["Mốc tham khảo", ["Tùy chỉnh thanh trượt", "Độ không tuyệt đối (−273 °C)", "Nước đá tan (0 °C)", "Nhiệt độ phòng (25 °C)", "Nước sôi (100 °C)"], 0]
+        ["Mốc tham khảo", ["Tùy chỉnh thanh trượt", "Độ không tuyệt đối (−273,15 °C)", "Nước đá tan (0 °C)", "Nhiệt độ phòng (25 °C)", "Nước sôi (100 °C)"], 0]
       ],
       buoc: 0.05,
+      anDieuKhien: ([, moc]) => moc ? [0] : [],
       ve([tRaw, moc], t = 0) {
-        const presets = [tRaw, -273, 0, 25, 100];
+        const presets = [tRaw, -273.15, 0, 25, 100];
         const tC = presets[moc] !== undefined ? presets[moc] : tRaw;
         const tK = max(0, tC + 273.15);
         const tF = tC * 1.8 + 32;
-        const frac = clamp((tC + 273) / 423, 0, 1);
+        const frac = clamp((tC + 273.15) / 423.15, 0, 1);
         // Hai nhiệt kế song song bên trái
         const yBot = 166, yTop = 26, colH = yBot - yTop;
         const yVal = yBot - frac * colH;
@@ -7451,8 +7504,8 @@ function taoMoPhong12(h) {
         drawTherm(76, "Celsius (°C)", C.doTham);
         drawTherm(196, "Kelvin (K)", C.xanh);
         // Các mốc ngang chuẩn
-        for (const [tcMark, lblC, lblK] of [[-273, "−273", "0"], [0, "0", "273"], [100, "100", "373"]]) {
-          const ym = yBot - ((tcMark + 273) / 423) * colH;
+        for (const [tcMark, lblC, lblK] of [[-273.15, "−273,15", "0"], [0, "0", "273,15"], [100, "100", "373,15"]]) {
+          const ym = yBot - ((tcMark + 273.15) / 423.15) * colH;
           net(88, ym, 184, ym, C.nhat, 1.3, true);
           chu(lblC, 54, ym, C.mo, "right", 11);
           chu(lblK, 218, ym, C.mo, "left", 11);
@@ -7477,19 +7530,19 @@ function taoMoPhong12(h) {
           const py = by + 10 + pingPong(y0 + spd * sin(ang) * t, bh - 20);
           cham(px, py, 4.5, tK < 2 ? C.mo : C.cam);
         }
-        chu(tK < 1 ? "0 K: Động năng nhiệt tối thiểu" : `T = ${soDo(tK)} K  (t = ${soDo(tC)} °C)`, bx + bw / 2, 180, C.muc, "center", 13);
+        chu(tK === 0 ? "0 K: Động năng nhiệt tối thiểu" : `T = ${soDo(tK)} K  (t = ${soDo(tC)} °C)`, bx + bw / 2, 180, C.muc, "center", 13);
         return [
           ["Nhiệt độ $t$", tC, "°C"],
           ["Nhiệt độ tuyệt đối $T$", tK, "K"],
           ["Nhiệt độ Fahrenheit", tF, "°F"]
         ];
       },
-      thu: String.raw`Chọn mốc "Độ không tuyệt đối ($-273\,^{\circ}\mathrm{C}$)" và bấm Chạy. Quan sát chuyển động của các phân tử bên phải.`,
+      thu: String.raw`Chọn mốc "Độ không tuyệt đối ( $-273{,}15\,^{\circ}\mathrm{C}$)" và bấm Chạy. Quan sát chuyển động của các phân tử bên phải.`,
       giai: String.raw`Tại $0\,\mathrm{K}$ ($-273{,}15\,^{\circ}\mathrm{C}$), động năng chuyển động nhiệt của phân tử đạt giá trị tối thiểu (trong mô hình cổ điển các phân tử gần như dừng chuyển động).`
     },
 
     "L12-B04": {
-      moTa: String.raw`Thả khối kim loại nóng vào nước ở $20\,^{\circ}\mathrm{C}$ ($c_{\text{nước}} = 4\,180\,\mathrm{J/(kg\cdot K)}$). Theo dõi đồ thị tiến tới nhiệt độ cân bằng.`,
+      moTa: String.raw`Thả khối kim loại nóng vào nước ở $20\,^{\circ}\mathrm{C}$ ($c_{\text{nước}} = 4\,180\,\mathrm{J/(kg\cdot K)}$). Đồ thị minh họa quá trình trao đổi nhiệt ở áp suất khí quyển. Khi nước sôi, phần nhiệt dư làm hóa hơi một phần nước.`,
       bien: [
         ["Kim loại", ["Đồng (c = 380)", "Sắt (c = 460)", "Nhôm (c = 880)"], 0],
         ["Khối lượng m₁", "kg", 0.5, 3, 0.5, 1],
@@ -7497,13 +7550,16 @@ function taoMoPhong12(h) {
         ["Khối lượng nước m₂", "kg", 0.5, 2, 0.5, 1]
       ],
       buoc: 0.1,
+      ketThuc: () => 3,
       ve([kl, m1, t1, m2], t = 0) {
         const cArr = [380, 460, 880];
         const tenArr = ["Đồng", "Sắt", "Nhôm"];
         const c1 = cArr[kl] || 380;
         const c2 = 4180, t2 = 20;
-        const tCB = (m1 * c1 * t1 + m2 * c2 * t2) / (m1 * c1 + m2 * c2);
-        const Q = m2 * c2 * (tCB - t2);
+        const tTinh = (m1 * c1 * t1 + m2 * c2 * t2) / (m1 * c1 + m2 * c2);
+        const tCB = min(tTinh, 100);
+        const Q = m1 * c1 * (t1 - tCB);
+        const mHoi = max(0, Q - m2 * c2 * (100 - t2)) / 2.26e6;
         // Cốc nhiệt lượng kế bên trái
         const bx = 26, by = 40, bw = 136, bh = 134;
         hop(bx + 4, by + 34, bw - 8, bh - 38, C.nenDay, 6);
@@ -7516,13 +7572,14 @@ function taoMoPhong12(h) {
         hop(bx + bw / 2 - sz / 2, by + bh - sz - 10, sz, sz, C.cam, 6);
         chu(tenArr[kl], bx + bw / 2, by + bh - sz / 2 - 10, "white", "center", 12);
         // Mũi tên tỏa nhiệt từ khối kim loại ra nước
-        const prog = 1 - exp(-t * 1.4);
+        const tiLe = u => (1 - exp(-4.5 * u)) / (1 - exp(-4.5));
+        const prog = tiLe(min(t / 3, 1));
         if (prog < 0.92) {
           muiTen(bx + bw / 2 - sz / 2 - 2, by + bh - sz / 2 - 10, bx + 14, by + bh - sz / 2 - 16, C.doTham, 2);
           muiTen(bx + bw / 2 + sz / 2 + 2, by + bh - sz / 2 - 10, bx + bw - 14, by + bh - sz / 2 - 16, C.doTham, 2);
         }
         chu(`Nước: ${soDo(m2)} kg`, bx + bw / 2, 24, C.xanh, "center", 13);
-        chu(`t_cb = ${soDo(tCB)} °C`, bx + bw / 2, 191, C.luc, "center", 13);
+        chu(`Cân bằng tại ${soDo(tCB)} °C`, bx + bw / 2, 191, C.luc, "center", 13);
         // Đồ thị tiến tới cân bằng nhiệt bên phải
         const gx = 212, gy = 174, gw = 278, gh = 142;
         muiTen(gx, gy, gx, 22, C.mo, 1.6);
@@ -7530,8 +7587,8 @@ function taoMoPhong12(h) {
         chu("t (°C)", gx - 4, 13, C.mo, "center", 12);
         chu("Thời gian", 472, 191, C.mo, "center", 12);
         const yOfT = temp => clamp(gy - (temp / 210) * gh, 26, gy);
-        const t1At = u => tCB + (t1 - tCB) * exp(-4.5 * u);
-        const t2At = u => tCB + (t2 - tCB) * exp(-4.5 * u);
+        const t1At = u => t1 - Q * tiLe(u) / (m1 * c1);
+        const t2At = u => min(100, t2 + Q * tiLe(u) / (m2 * c2));
         // Đường cân bằng nét đứt
         const yCB = yOfT(tCB);
         net(gx, yCB, gx + gw, yCB, C.luc, 1.5, true);
@@ -7546,11 +7603,12 @@ function taoMoPhong12(h) {
         return [
           ["Nhiệt độ cân bằng $t$", tCB, "°C"],
           ["Nhiệt lượng trao đổi $Q$", Q / 1000, "kJ"],
-          ["Nhiệt dung riêng $c_1$", c1, "J/(kg·K)"]
+          ["Nhiệt dung riêng $c_1$", c1, "J/(kg·K)"],
+          ...(mHoi > 0 ? [["Hóa hơi khi cân bằng", mHoi * 1000, "g"]] : [])
         ];
       },
       thu: String.raw`Chọn $1\,\mathrm{kg}$ Đồng ở $140\,^{\circ}\mathrm{C}$ thả vào $1\,\mathrm{kg}$ nước ở $20\,^{\circ}\mathrm{C}$. So sánh nhiệt độ cân bằng khi đổi sang $1\,\mathrm{kg}$ Nhôm ở cùng $140\,^{\circ}\mathrm{C}$.`,
-      giai: String.raw`Với Đồng ($c = 380$), $t_{\text{cb}} = 30\,^{\circ}\mathrm{C}$. Với Nhôm ($c = 880$ lớn hơn hơn $2{,}3$ lần), cùng độ giảm nhiệt độ nhôm tỏa nhiều nhiệt hơn nên nhiệt độ cân bằng cao hơn ($\approx 40{,}9\,^{\circ}\mathrm{C}$).`
+      giai: String.raw`Với Đồng ($c = 380$), $t_{\text{cb}} = 30\,^{\circ}\mathrm{C}$. Với Nhôm ($c = 880$ lớn hơn $2{,}3$ lần), cùng độ giảm nhiệt độ nhôm tỏa nhiều nhiệt hơn nên nhiệt độ cân bằng cao hơn ($\approx 40{,}9\,^{\circ}\mathrm{C}$).`
     },
 
     "L12-B05": {
@@ -7562,6 +7620,7 @@ function taoMoPhong12(h) {
       buoc: 0.2,
       donVi: "phút",
       tocDo: 1,
+      ketThuc: ([m, P]) => m * (2100 * 20 + 334000 + 4180 * 40) / (P * 60),
       ve([m, P], t = 0) {
         const Q1 = m * 2100 * 20;
         const Q2 = m * 334000;
@@ -7638,18 +7697,19 @@ function taoMoPhong12(h) {
     "L12-B06": {
       moTa: String.raw`Đun sôi nước ở $100\,^{\circ}\mathrm{C}$ trên cân điện tử ($L = 2{,}26\times 10^6\,\mathrm{J/kg}$). Khối lượng nước giảm đều theo thời gian khi hóa hơi.`,
       bien: [
-        ["Công suất bếp P", "W", 500, 2500, 100, 1130],
+        ["Công suất bếp P", "W", 500, 2500, 10, 1130],
         ["Khối lượng nước m₀", "kg", 0.2, 1.0, 0.1, 0.5]
       ],
       buoc: 0.5,
       donVi: "phút",
       tocDo: 1.5,
+      ketThuc: ([P, m0]) => m0 * 2.26e6 / (P * 60),
       ve([P, m0], t = 0) {
         const L = 2.26e6;
         const rateKgPerMin = (P * 60) / L;
         const tTotal = m0 / max(1e-9, rateKgPerMin);
         const tCur = clamp(t, 0, tTotal);
-        const dm = min(m0, rateKgPerMin * tCur);
+        const dm = tCur >= tTotal - 1e-9 ? m0 : rateKgPerMin * tCur;
         const mCon = max(0, m0 - dm);
         const Q = P * tCur * 60;
         // Ấm đun trên cân điện tử (bên trái)
@@ -7672,7 +7732,7 @@ function taoMoPhong12(h) {
         hop(bx - 10, by + bh + 4, bw + 20, 42, C.nenThanh, 8);
         hop(bx + 4, by + bh + 12, bw - 8, 26, C.nenPin, 4);
         chu(`${soDo(mCon * 1000)} g`, bx + bw / 2, by + bh + 25, C.luc, "center", 14);
-        chu("100 °C (sôi)", bx + bw / 2, 196, C.cam, "center", 12);
+        chu(mCon > 0 ? "100 °C (sôi)" : "Đã cạn nước", bx + bw / 2, 196, C.cam, "center", 12);
         // Đồ thị m(t) bên phải
         const gx = 200, gy = 172, gw = 290, gh = 136;
         muiTen(gx, gy, gx, 22, C.mo, 1.6);
@@ -7684,7 +7744,7 @@ function taoMoPhong12(h) {
         const yOf = mKg => clamp(gy - (mKg / 1.05) * gh, 26, gy);
         net(gx, yOf(m0), xOf(tTotal), gy, C.xanh, 3);
         chu(`${round(m0 * 1000)}`, gx - 6, yOf(m0), C.mo, "right", 11);
-        chu(`${soDo(tTotal)}p`, clamp(xOf(tTotal), gx + 20, 488), 186, C.mo, "center", 11);
+        chu(`${soDo(tTotal)}`, clamp(xOf(tTotal), gx + 20, 418), 186, C.mo, "center", 11);
         const xP = xOf(tCur), yP = yOf(mCon);
         net(xP, yP, xP, gy, C.doTham, 1.4, true);
         net(gx, yP, xP, yP, C.doTham, 1.4, true);
@@ -7740,9 +7800,9 @@ function taoMoPhong12(h) {
         const rx = 282;
         chu("Chỉ số khí lý tưởng", 392, 24, C.muc, "center", 14);
         chu(`Số mol n = m / M`, rx, 56, C.mo, "left", 13);
-        thanh(rx, 68, 212, clamp(n / 8, 0.04, 1), dsMau[loai]);
+        thanh(rx, 68, 212, n / 16, dsMau[loai]);
         chu("Mật độ mol n / V", rx, 102, C.mo, "left", 13);
-        thanh(rx, 114, 212, clamp((n / V) / 2, 0.04, 1), C.xanh);
+        thanh(rx, 114, 212, n / V / 8, C.xanh);
         chu("Tốc độ nhiệt tương đối", rx, 148, C.mo, "left", 13);
         thanh(rx, 160, 212, clamp(sqrt(4 / M), 0.15, 1), C.cam);
         chu(`M = ${M} g/mol`, 392, 190, C.mo, "center", 13);
@@ -7828,16 +7888,16 @@ function taoMoPhong12(h) {
     "L12-B09": {
       moTa: String.raw`Đun nóng hoặc làm lạnh đẳng áp khối khí dưới pit-tông tự do. Đồ thị $(V, T)$ là đường thẳng hướng về gốc $0\,\mathrm{K}$.`,
       bien: [
-        ["Nhiệt độ t", "°C", -100, 300, 10, 27],
+        ["Nhiệt độ t", "°C", -100, 300, 1, 27],
         ["Áp suất p", "atm", 1, 3, 0.5, 1]
       ],
       buoc: 0.05,
       ve([tC, p], t = 0) {
-        const T = tC + 273;
+        const T = tC + 273.15;
         const V = T / (100 * p); // ở p = 1 atm, T = 300 K => V = 3 L
         // Xi-lanh thẳng đứng bên trái
         const bx = 56, bw = 88, yBot = 176, maxH = 128;
-        const cavH = clamp((V / 6) * maxH, 16, maxH);
+        const cavH = (V / 6) * maxH;
         const yPis = yBot - cavH;
         hop(bx + 3, yPis, bw - 6, cavH, C.nenDay, 3);
         net(bx, yBot - maxH - 18, bx, yBot, C.muc, 3);
@@ -7847,15 +7907,15 @@ function taoMoPhong12(h) {
         const spd = 70 * sqrt(T / 300);
         for (let i = 0; i < 12; i++) {
           const x0 = hash01(i + 8) * (bw - 18);
-          const y0 = hash01(i + 37) * max(4, cavH - 12);
+          const y0 = hash01(i + 37) * max(0, cavH - 12);
           const ang = hash01(i + 73) * tau;
           const px = bx + 9 + pingPong(x0 + spd * cos(ang) * t, bw - 18);
-          const py = yPis + 6 + pingPong(y0 + spd * sin(ang) * t, max(4, cavH - 12));
+          const py = yPis + 6 + pingPong(y0 + spd * sin(ang) * t, max(0, cavH - 12));
           cham(px, py, 3.6, C.luc);
         }
         // Pit-tông và quả nặng biểu diễn áp suất p
         hop(bx + 2, yPis - 10, bw - 4, 10, C.mo, 3);
-        const wMass = 22 + 12 * p;
+        const wMass = 38 + 12 * p;
         const yWeight = max(12, yPis - 28);
         hop(bx + bw / 2 - wMass / 2, yWeight, wMass, 18, C.cam, 4);
         chu(`${soDo(p)} atm`, bx + bw / 2, yWeight + 9, "white", "center", 10);
@@ -7870,24 +7930,24 @@ function taoMoPhong12(h) {
         const xOfT = Tk => gx + (Tk / 620) * gw;
         const yOfV = vv => clamp(gy - (vv / 6.2) * gh, 24, gy);
         // Đường ngoại suy nét đứt từ 0 K đến 173 K
-        const vMin = 173 / (100 * p), vMax = 573 / (100 * p);
-        net(xOfT(0), yOfV(0), xOfT(173), yOfV(vMin), C.nhat, 2, true);
-        net(xOfT(173), yOfV(vMin), xOfT(573), yOfV(vMax), C.luc, 3);
+        const vMin = 173.15 / (100 * p), vMax = 573.15 / (100 * p);
+        net(xOfT(0), yOfV(0), xOfT(173.15), yOfV(vMin), C.nhat, 2, true);
+        net(xOfT(173.15), yOfV(vMin), xOfT(573.15), yOfV(vMax), C.luc, 3);
         // Đường tham chiếu p = 1 atm nét mờ nếu p khác 1
-        if (p !== 1) net(xOfT(173), yOfV(1.73), xOfT(573), yOfV(5.73), C.nhat, 1.4, true);
+        if (p !== 1) net(xOfT(173.15), yOfV(1.7315), xOfT(573.15), yOfV(5.7315), C.nhat, 1.4, true);
         const xDot = xOfT(T), yDot = yOfV(V);
         net(xDot, yDot, xDot, gy, C.doTham, 1.4, true);
         net(gx, yDot, xDot, yDot, C.doTham, 1.4, true);
         cham(xDot, yDot, 5.5, C.doTham);
-        chu(`T = ${T} K`, clamp(xDot, gx + 28, 468), 186, C.doTham, "center", 11);
+        chu(`T = ${soDo(T)} K`, clamp(xDot, gx + 42, 418), 186, C.doTham, "center", 11);
         return [
           ["Nhiệt độ tuyệt đối $T$", T, "K"],
           ["Thể tích $V$", V, "L"],
           ["Tỉ số $V/T$", (V / T) * 1000, "mL/K"]
         ];
       },
-      thu: String.raw`Giữ $p = 1\,\mathrm{atm}$, tăng nhiệt độ từ $27\,^{\circ}\mathrm{C}$ ($300\,\mathrm{K}$) lên $177\,^{\circ}\mathrm{C}$ ($450\,\mathrm{K}$). Sau đó tăng $p$ lên $2\,\mathrm{atm}$ xem độ dốc đường đẳng áp thay đổi thế nào.`,
-      giai: String.raw`Khi $T$ tăng $1{,}5$ lần ($300 \to 450\,\mathrm{K}$), thể tích tăng $1{,}5$ lần ($3 \to 4{,}5\,\mathrm{L}$). Tăng áp suất $p$ làm đường đẳng áp trong hệ $(V, T)$ nằm thấp hơn (độ dốc nhỏ hơn).`
+      thu: String.raw`Giữ $p = 1\,\mathrm{atm}$, tăng nhiệt độ từ $27\,^{\circ}\mathrm{C}$ lên $177\,^{\circ}\mathrm{C}$. Sau đó tăng $p$ lên $2\,\mathrm{atm}$. Độ dốc đường đẳng áp thay đổi thế nào?`,
+      giai: String.raw`Khi nhiệt độ tăng từ $300{,}15$ lên $450{,}15\,\mathrm{K}$, thể tích tăng xấp xỉ $1{,}5$ lần. Khi áp suất tăng gấp đôi, độ dốc của đường đẳng áp giảm một nửa.`
     },
 
     "L12-B10": {
@@ -7920,16 +7980,16 @@ function taoMoPhong12(h) {
           const py = by + 8 + pingPong(y0 + spd * sin(ang) * t, bh - 16);
           cham(px, py, 3.6, dotCol);
         }
-        chu(`n = ${soDo(n)} mol · T = ${T} K`, bx + wBox / 2, 18, C.muc, "center", 12);
+        chu(`n = ${soDo(n)} mol · T = ${T} K`, 104, 18, C.muc, "center", 12);
         chu(`V = ${V} L`, bx + wBox / 2, 174, C.mo, "center", 12);
-        chu(`p = ${soDo(pKpa)} kPa`, bx + wBox / 2, 192, C.doTham, "center", 13);
+        chu(`p = ${soDo(pKpa)} kPa`, 104, 192, C.doTham, "center", 13);
         // Đồ thị p-V chuẩn hóa tự động thang pMax
         const gx = 250, gy = 172, gw = 240, gh = 138;
         muiTen(gx, gy, gx, 20, C.mo, 1.6);
         muiTen(gx, gy, 504, gy, C.mo, 1.6);
         chu("p (kPa)", gx + 20, 13, C.mo, "center", 12);
         chu("V (L)", 486, 190, C.mo, "center", 12);
-        const pScale = max(1000, ceil((pKpa * 1.25) / 500) * 500);
+        const pScale = ceil(n * 8.31 * T / 200) * 100;
         const xOfV = v => gx + (v / 13) * gw;
         const yOfP = pv => clamp(gy - (pv / pScale) * gh, 24, gy);
         duong(gx + gw * (2 / 13), gw * (10.5 / 13), u => {
@@ -7955,7 +8015,7 @@ function taoMoPhong12(h) {
       moTa: String.raw`Minh họa nguồn gốc áp suất khí từ va chạm đàn hồi của phân tử lên vách cảm biến bên phải: $p = \frac{1}{3}\mu m \overline{v^2}$.`,
       bien: [
         ["Mật độ μ", "×10²⁵ m⁻³", 1, 6, 0.5, 3],
-        ["Tốc độ v_rms", "m/s", 200, 800, 50, 500],
+        ["Tốc độ hiệu dụng", "m/s", 200, 800, 50, 500],
         ["Khí", ["Helium (4 amu)", "Nitrogen (28 amu)", "Oxygen (32 amu)"], 1]
       ],
       buoc: 0.05,
@@ -7971,7 +8031,7 @@ function taoMoPhong12(h) {
         net(bx, by + bh, bx + bw, by + bh, C.muc, 2.2);
         net(bx, by, bx, by + bh, C.muc, 2.2);
         // Vách cảm biến áp suất bên phải (đậm màu theo áp suất)
-        const pNorm = clamp(pPa / 3.2e5, 0.05, 1);
+        const pNorm = clamp(pPa / 6.81e5, 0, 1);
         hop(bx + bw - 6, by, 10, bh, pNorm > 0.6 ? C.doTham : C.cam, 3);
         const nDots = clamp(round(mu * 4) + 4, 6, 28);
         const vPx = (v / 500) * 125;
@@ -8002,7 +8062,7 @@ function taoMoPhong12(h) {
         thanh(rx, 94, 186, pNorm, C.doTham);
         chu("Đóng góp tốc độ v²", rx, 126, C.mo, "left", 12);
         thanh(rx, 138, 186, clamp((v / 800) ** 2, 0.05, 1), C.cam);
-        chu(`Va chạm tức thời: ${hitCount} hạt`, 408, 174, C.luc, "center", 12);
+        chu(`Gần vách: ${hitCount} hạt`, 408, 174, C.luc, "center", 12);
         return [
           ["Áp suất $p$", pPa / 1000, "kPa"],
           [String.raw`Động năng $\overline{E_{\text{đ}}}$`, Ed * 1e21, "× 10⁻²¹ J"],
@@ -8038,7 +8098,7 @@ function taoMoPhong12(h) {
           ctx.lineWidth = 1.8;
           ctx.setLineDash([]);
           ctx.strokeRect(bx, by, bw, bh);
-          const vPx = clamp((vRms / 1500) * 145, 18, 220);
+          const vPx = vRms * 0.06;
           for (let i = 0; i < 10; i++) {
             const x0 = hash01(i + by) * (bw - 18);
             const y0 = hash01(i + by + 31) * (bh - 18);
@@ -8057,19 +8117,24 @@ function taoMoPhong12(h) {
         muiTen(gx, gy, gx, 28, C.mo, 1.5);
         muiTen(gx, gy, 504, gy, C.mo, 1.5);
         chu("v (m/s)", 478, 190, C.mo, "center", 11);
-        const vMaxPlot = 4200;
+        const vMaxPlot = 5600;
+        for (let i = 0; i <= 3; i++) {
+          const x = gx + i * gw / 4;
+          net(x, gy, x, gy + 4, C.mo);
+          chu(1400 * i, x, gy + 14, C.mo, "center", 10);
+        }
         const mb = (vv, vPeak) => {
           const r = vv / max(100, vPeak);
-          return r * r * exp(1 - r * r);
+          return (vp2 / vPeak) * r * r * exp(1 - r * r);
         };
-        const vp1 = v1 * 0.816, vp2 = v2 * 0.816;
+        const vp1 = v1 * sqrt(2 / 3), vp2 = v2 * sqrt(2 / 3);
         duong(gx, gw, u => clamp(gy - mb(u * vMaxPlot, vp1) * gh * 0.88, 30, gy), C.luc);
         duong(gx, gw, u => clamp(gy - mb(u * vMaxPlot, vp2) * gh * 0.88, 30, gy), C.cam);
         // Đánh dấu v_rms hai khí
         for (const [vr, col, lbl] of [[v1, C.luc, n1], [v2, C.cam, n2]]) {
           const xv = gx + clamp(vr / vMaxPlot, 0.02, 0.98) * gw;
           net(xv, 46, xv, gy, col, 1.3, true);
-          chu(lbl, xv, 38, col, "center", 11);
+          chu(lbl, xv, vr === v1 && (v1 - v2) * gw / vMaxPlot < 24 ? 51 : 38, col, "center", 11);
         }
         return [
           [String.raw`Động năng $\overline{E_{\text{đ}}}$`, Ed_e21, "× 10⁻²¹ J"],
@@ -8086,10 +8151,13 @@ function taoMoPhong12(h) {
       moTa: "Khảo sát đường sức từ của nam châm thẳng, dây dẫn thẳng và ống dây mang dòng điện. Kéo góc kim la bàn để kiểm tra hướng vectơ cảm ứng từ.",
       bien: [
         ["Nguồn từ trường", ["Nam châm thẳng", "Dây dẫn thẳng (⊙)", "Ống dây có dòng I"], 0],
-        ["Cường độ I / Độ mạnh", "A", 1, 10, 1, 5],
+        ["Độ mạnh nam châm", "mức", 1, 10, 1, 5],
+        ["Cường độ dòng điện I", "A", 1, 10, 1, 5],
         ["Vị trí kim la bàn", "°", 0, 360, 15, 45]
       ],
-      ve([nguon, I, gocDeg]) {
+      anDieuKhien: ([nguon]) => nguon ? [1] : [2],
+      ve([nguon, muc, dong, gocDeg]) {
+        const I = nguon ? dong : muc;
         const cx = 260, cy = 103;
         const th = (gocDeg * PI) / 180;
         // Hàm vẽ kim la bàn nhỏ hướng theo góc ang (rad)
@@ -8102,7 +8170,6 @@ function taoMoPhong12(h) {
           cham(kx, ky, 2.5, C.muc);
         };
         let huongStr = "Ra Bắc (N) – Vào Nam (S)";
-        let bRel = I * 2.4;
         if (nguon === 0) {
           // Nam châm thẳng: N trái (đỏ), S phải (xanh)
           const layers = I >= 7 ? 3 : I >= 4 ? 2 : 1;
@@ -8139,7 +8206,6 @@ function taoMoPhong12(h) {
           const bxF = rx1 / r1 - rx2 / r2;
           const byF = ry1 / r1 - ry2 / r2;
           veLaBan(kx, ky, Math.atan2(byF, bxF));
-          bRel = I * 4.0;
         } else if (nguon === 1) {
           // Dây dẫn thẳng mang dòng điện hướng ra (⊙)
           huongStr = "Ngược chiều kim đồng hồ";
@@ -8161,7 +8227,6 @@ function taoMoPhong12(h) {
           const ky = cy - rK * sin(th);
           // Chiều tiếp tuyến ngược kim đồng hồ: (-sin th, -cos th) trong tọa độ canvas (y xuống)
           veLaBan(kx, ky, Math.atan2(-cos(th), -sin(th)));
-          bRel = I * 2.0;
         } else {
           // Ống dây solenoid có dòng điện
           huongStr = "Đều bên trong ống dây";
@@ -8193,14 +8258,17 @@ function taoMoPhong12(h) {
           // Kim la bàn bên ngoài trên đường vòng
           const kx = clamp(cx + 150 * cos(th), 26, 494);
           const ky = clamp(cy - 68 * sin(th), 24, 182);
-          const inside = abs(kx - cx) < 95 && abs(ky - cy) < 28;
-          veLaBan(kx, ky, inside ? 0 : PI);
-          bRel = I * 3.5;
+          // Xấp xỉ trường ngoài bằng hai cực ở hai đầu ống dây.
+          const dxN = kx - sx - sw, dxS = kx - sx, dy = ky - cy;
+          const rN = pow(dxN ** 2 + dy ** 2 + 400, 1.5);
+          const rS = pow(dxS ** 2 + dy ** 2 + 400, 1.5);
+          veLaBan(kx, ky, Math.atan2(dy / rN - dy / rS, dxN / rN - dxS / rS));
         }
         return [
           ["Nguồn từ trường", ["Nam châm thẳng", "Dây thẳng (⊙)", "Ống dây"][nguon], ""],
           ["Chiều đường sức", huongStr, ""],
-          ["Cảm ứng từ mẫu $B$", bRel, "mT"]
+          ["Vị trí la bàn", gocDeg, "°"],
+          nguon ? ["Dòng điện", dong, "A"] : ["Độ mạnh", "Mức " + muc, ""]
         ];
       },
       thu: "Chuyển qua 3 nguồn từ trường và kéo vị trí kim la bàn quanh một vòng $360^{\\circ}$. Cực Bắc (đầu đỏ) của kim la bàn luôn chỉ theo hướng nào?",
@@ -8213,13 +8281,13 @@ function taoMoPhong12(h) {
         ["Cảm ứng từ B", "T", 0.1, 1.0, 0.1, 0.4],
         ["Dòng điện I", "A", -8, 8, 1, 5],
         ["Chiều dài L", "cm", 10, 50, 5, 30],
-        ["Góc α (I, B)", "°", 0, 180, 15, 90]
+        ["Góc α (chiều dương dây, B)", "°", 0, 180, 15, 90]
       ],
       ve([B, I, Lcm, aDeg]) {
         const Lm = Lcm / 100;
         const aRad = (aDeg * PI) / 180;
         const Fmax = B * abs(I) * Lm;
-        const F = Fmax * sin(aRad);
+        const F = aDeg === 180 ? 0 : Fmax * sin(aRad);
         // Vùng từ trường đều bên trái
         const bx = 18, by = 22, bw = 220, bh = 162;
         hop(bx, by, bw, bh, C.nenDay, 10);
@@ -8263,7 +8331,7 @@ function taoMoPhong12(h) {
         muiTen(gx, gy, gx, 26, C.mo, 1.5);
         muiTen(gx, gy, 504, gy, C.mo, 1.5);
         chu("F", gx - 10, 32, C.mo, "center", 12);
-        chu("α (°)", 486, 190, C.mo, "center", 11);
+        chu("α", 510, 158, C.mo, "center", 12);
         for (const deg of [0, 90, 180]) {
           const xTick = gx + (deg / 180) * gw;
           chu(`${deg}°`, xTick, 186, C.mo, "center", 11);
@@ -8302,7 +8370,7 @@ function taoMoPhong12(h) {
         for (let i = -3; i <= 3; i++) {
           const yy = cy + i * 21;
           const xEnd = 228;
-          const pierces = abs(i * 21) <= 50 * abs(cosA) + 2;
+          const pierces = abs(cosA) > 1e-8 && abs(i * 21) <= 50 * abs(cosA) + 2;
           muiTen(26, yy, xEnd, yy, pierces ? C.xanh : C.nhat, pierces ? 2 : 1.3);
         }
         chu("B", 236, 40, C.xanh, "left", 13);
@@ -8350,7 +8418,7 @@ function taoMoPhong12(h) {
         ["Cảm ứng từ B", "T", 0.1, 0.8, 0.1, 0.4],
         ["Số vòng N", "vòng", 50, 250, 25, 100]
       ],
-      buoc: 0.02,
+      buoc: 0.05,
       tocDo: 0.5,
       ve([f, B, N], t = 0) {
         const S = 40e-4; // 40 cm²
@@ -8396,8 +8464,8 @@ function taoMoPhong12(h) {
           ["Biên độ $E_0$", E0, "V"]
         ];
       },
-      thu: String.raw`Bấm Chạy và dừng tại thời điểm từ thông $\Phi(t) = 0$. Lúc này suất điện động $e(t)$ đạt giá trị nào?`,
-      giai: String.raw`Vì $e(t)$ trễ pha $\frac{\pi}{2}$ so với $\Phi(t)$, ngay khi từ thông qua khung bằng $0$ (tốc độ biến thiên lớn nhất) thì $|e(t)| = E_0$ đạt cực đại.`
+      thu: String.raw`Đặt lại để có $f = 1\,\mathrm{Hz}$. Bấm nút tăng thời gian 5 lần để đến $t = 0{,}25\,\mathrm{s}$, khi $\Phi = 0$. Suất điện động lúc này bằng bao nhiêu?`,
+      giai: String.raw`Tại $t = T/4$, từ thông giảm qua 0 nhanh nhất nên $e = -\frac{\mathrm{d}\Phi}{\mathrm{d}t} = E_0 \approx 1{,}005\,\mathrm{V}$. Tại $t = 3T/4$, từ thông tăng qua 0 nên $e = -E_0$.`
     },
 
     "L12-B17": {
@@ -8548,7 +8616,7 @@ function taoMoPhong12(h) {
 
     // ==================== CHƯƠNG 4 – VẬT LÝ HẠT NHÂN ====================
     "L12-B19": {
-      moTa: String.raw`Thay đổi số proton $Z$ và số neutron $N$ để xây dựng hạt nhân $ {}^{A}_{Z}\mathrm{X}$, so sánh các đồng vị và theo dõi bán kính $R = 1{,}2\,A^{1/3}\,\mathrm{fm}$.`,
+      moTa: String.raw`Thay đổi số proton $Z$ và số neutron $N$ để xây dựng hạt nhân $ {}^{A}_{Z}\mathrm{X}$, so sánh các đồng vị và ước tính bán kính $R = 1{,}2\,A^{1/3}\,\mathrm{fm}$. Mô hình hình học này không xác định hạt nhân có tồn tại hay bền hay không.`,
       bien: [
         ["Số proton Z", "", 1, 20, 1, 6],
         ["Số neutron N", "", 0, 24, 1, 6]
@@ -8586,10 +8654,7 @@ function taoMoPhong12(h) {
         chu(`${Z}`, 300, 56, C.doTham, "right", 14);
         chu(sym, 308, 45, C.muc, "left", 24);
         const tiLe = N / Z;
-        const doBen = Z === 1 && N === 0 ? "Bền (Protium)"
-          : tiLe >= 0.8 && tiLe <= 1.35 && A > 1 ? "Vùng bền (N ≈ Z)"
-          : "Kém bền / phóng xạ";
-        chu(doBen, 484, 45, tiLe >= 0.8 && tiLe <= 1.35 ? C.luc : C.cam, "right", 12);
+        chu(`N/Z = ${soDo(tiLe)}`, 484, 45, C.luc, "right", 13);
         // Đồ thị R(A) = 1.2 A^(1/3)
         const gx = 278, gy = 174, gw = 212, gh = 80;
         muiTen(gx, gy, gx, 84, C.mo, 1.5);
@@ -8615,9 +8680,9 @@ function taoMoPhong12(h) {
     },
 
     "L12-B20": {
-      moTa: String.raw`So sánh tổng khối lượng các nucleon riêng lẻ với khối lượng hạt nhân tạo thành ($\Delta m > 0$) và vị trí của hạt nhân trên đường cong năng lượng liên kết riêng.`,
+      moTa: String.raw`So sánh tổng khối lượng các nucleon riêng lẻ với khối lượng hạt nhân tạo thành ($\Delta m > 0$) và vị trí của hạt nhân trên đồ thị nối các giá trị năng lượng liên kết riêng của 5 mẫu.`,
       bien: [
-        ["Hạt nhân mẫu", ["⁴₂He (Helium)", "¹²₆C (Carbon)", "¹⁶₈O (Oxygen)", "⁵⁶₂₆Fe (Sắt — bền nhất)", "²³⁵₉₂U (Uranium)"], 0]
+        ["Hạt nhân mẫu", ["⁴₂He (Helium)", "¹²₆C (Carbon)", "¹⁶₈O (Oxygen)", "⁵⁶₂₆Fe (Sắt)", "²³⁵₉₂U (Uranium)"], 0]
       ],
       ve([idx]) {
         const hn = duLieuHatNhan[idx] || duLieuHatNhan[0];
@@ -8637,14 +8702,14 @@ function taoMoPhong12(h) {
         for (let i = 0; i < 6; i++) {
           cham(32 + (i % 3) * 16, yL - 10 - floor(i / 3) * 13, 5, i % 2 ? C.doTham : C.xanh);
         }
-        chu("Zm_p + Nm_n", 49, yL + 22, C.cam, "center", 10);
+        chu("Nucleon rời", 49, yL + 22, C.cam, "center", 10);
         // Đĩa phải: hạt nhân liên kết (nhẹ hơn)
         const yR = yFul - 36 - tilt;
         hop(152, yR + 2, 54, 8, C.luc, 3);
         cham(179, yR - 14, 14, C.tim);
         chu(hn.ten, 179, yR - 14, "white", "center", 10);
-        chu("m_X (nhẹ hơn)", 179, yR + 22, C.luc, "center", 10);
-        chu(`Δm = ${soDo(hn.dm)} amu`, cx, 193, C.doTham, "center", 12);
+        chu("Hạt nhân", 179, yR + 22, C.luc, "center", 10);
+        chu(`Δm = ${hn.dm.toFixed(4).replace(".", ",")} amu`, cx, 193, C.doTham, "center", 12);
         // Đường cong năng lượng liên kết riêng E_lkr(A) bên phải
         const gx = 248, gy = 172, gw = 244, gh = 134;
         chu("Năng lượng liên kết riêng (MeV/nu)", gx + gw / 2, 16, C.muc, "center", 12);
@@ -8655,27 +8720,23 @@ function taoMoPhong12(h) {
         const xOfA = a => gx + (sqrt(a) / sqrt(250)) * gw;
         const yOfE = e => clamp(gy - (e / 9.8) * gh, 30, gy);
         // Đường cong mượt đi qua các vùng chuẩn
-        const curveE = a => {
-          if (a <= 56) return 8.79 * (1 - 0.56 * exp(-0.16 * a) - 0.14 * exp(-0.04 * a));
-          return 8.79 - 0.0067 * (a - 56);
-        };
-        duong(gx + 6, gw - 6, u => {
-          const av = pow(u * sqrt(250), 2);
-          return yOfE(curveE(max(2, av)));
-        }, C.xanh);
+        for (let i = 1; i < duLieuHatNhan.length; i++) {
+          const a = duLieuHatNhan[i - 1], b = duLieuHatNhan[i];
+          net(xOfA(a.A), yOfE(a.Elkr), xOfA(b.A), yOfE(b.Elkr), C.xanh, 2.5);
+        }
         // Đánh dấu 5 hạt nhân mẫu
         duLieuHatNhan.forEach((item, k) => {
           const px = xOfA(item.A), py = yOfE(item.Elkr);
           cham(px, py, k === idx ? 6.5 : 3.8, k === idx ? C.doTham : C.mo);
           if (k === idx) {
             net(px, py, px, gy, C.doTham, 1.4, true);
-            chu(`${item.ten}: ${soDo(item.Elkr)}`, clamp(px, gx + 42, 456), max(34, py - 14), C.doTham, "center", 11);
+            chu(`${item.ten}: ${soDo(item.Elkr)}`, gx + gw / 2, 98, C.doTham, "center", 11);
           }
         });
         chu("Nhiệt hạch →", gx + 48, 152, C.luc, "center", 10);
         chu("← Phân hạch", gx + gw - 52, 152, C.cam, "center", 10);
         return [
-          [String.raw`Độ hụt khối $\Delta m$`, hn.dm, "amu"],
+          [String.raw`Độ hụt khối $\Delta m$`, hn.dm.toFixed(4).replace(".", ",") + " amu", ""],
           [String.raw`NL liên kết $E_{\text{lk}}$`, hn.Elk, "MeV"],
           [String.raw`NL liên kết riêng $E_{\text{lkr}}$`, hn.Elkr, "MeV/nu"]
         ];
@@ -8691,6 +8752,7 @@ function taoMoPhong12(h) {
         ["Động năng đầu K₁", "MeV", 0, 10, 0.5, 4]
       ],
       buoc: 0.05,
+      ketThuc: ([, K1]) => K1 ? Infinity : 0,
       ve([loai, K1], t = 0) {
         const ds = [
           { eq: "⁴₂He + ¹⁴₇N → ¹⁷₈O + ¹₁p", p1: "α", p2: "¹⁴N", q1: "¹⁷O", q2: "p", sA: 18, sZ: 9, dE: -1.21, kMin: 1.56 },
@@ -8699,7 +8761,7 @@ function taoMoPhong12(h) {
           { eq: "⁴₂He + ⁹₄Be → ¹²₆C + ¹₀n", p1: "α", p2: "⁹Be", q1: "¹²C", q2: "n", sA: 13, sZ: 6, dE: 5.70, kMin: 0 }
         ];
         const rxn = ds[loai] || ds[0];
-        const ok = K1 >= rxn.kMin;
+        const ok = K1 > 0 && K1 >= rxn.kMin;
         const kSau = ok ? K1 + rxn.dE : K1;
         // Tiêu đề phương trình và thẻ bảo toàn
         chu(rxn.eq, 260, 18, C.muc, "center", 15);
@@ -8711,28 +8773,29 @@ function taoMoPhong12(h) {
         const yMid = 108;
         net(36, yMid, 484, yMid, C.nhat, 1.4, true);
         const phase = ((t % 2) + 2) % 2 / 2; // 0..1
-        if (phase < 0.5) {
-          const u = phase / 0.5;
-          const x1 = 56 + u * 184;
+        if (!K1 || phase < 0.5) {
+          const u = K1 ? phase / 0.5 : 0;
+          const x1 = 56 + u * 174;
           cham(x1, yMid, 12, C.cam);
           chu(rxn.p1, x1, yMid, "white", "center", 11);
-          muiTen(x1 + 16, yMid, min(236, x1 + 42), yMid, C.cam, 2.2);
+          if (!K1) chu("Tăng động năng để hạt tới chuyển động", 260, 76, C.cam, "center", 12);
+          else if (x1 < 212) muiTen(x1 + 16, yMid, min(236, x1 + 42), yMid, C.cam, 2.2);
           cham(260, yMid, 18, C.xanh);
           chu(rxn.p2, 260, yMid, "white", "center", 12);
         } else {
           const u = (phase - 0.5) / 0.5;
           if (!ok) {
             // Không đủ ngưỡng năng lượng -> bật ngược nhẹ
-            const x1 = 240 - u * 110;
+            const x1 = 230 - u * 110;
             cham(x1, yMid, 12, C.cam);
             chu(rxn.p1, x1, yMid, "white", "center", 11);
             cham(260, yMid, 18, C.xanh);
             chu(rxn.p2, 260, yMid, "white", "center", 12);
-            chu("Chưa đủ ngưỡng K₁ ≥ 1,56 MeV!", 260, 76, C.doTham, "center", 12);
+            chu("Dưới ngưỡng 1,56 MeV", 260, 76, C.doTham, "center", 12);
           } else {
             if (u < 0.25) vong(260, yMid, 14 + u * 80, rxn.dE >= 0 ? C.cam : C.tim, 2.5);
-            const xA = 260 + u * 140, yA = yMid - u * 26;
-            const xB = 260 + u * 190, yB = yMid + u * 28;
+            const xA = 260 + u * 140, yA = yMid - 15 - u * 11;
+            const xB = 260 + u * 190, yB = yMid + 12 + u * 16;
             cham(xA, yA, 15, C.luc);
             chu(rxn.q1, xA, yA, "white", "center", 11);
             cham(xB, yB, 11, C.tim);
@@ -8740,13 +8803,13 @@ function taoMoPhong12(h) {
           }
         }
         // Thanh năng lượng phía dưới
-        chu(`K_trước = ${soDo(K1)} MeV`, 26, 166, C.cam, "left", 12);
-        chu(ok ? `K_sau = ${soDo(kSau)} MeV` : "Không xảy ra phản ứng", 494, 166, ok ? C.luc : C.doTham, "right", 12);
-        thanh(26, 180, 468, clamp(kSau / 28, 0.02, 1), ok ? (rxn.dE >= 0 ? C.luc : C.xanh) : C.doTham);
+        chu(`K trước = ${soDo(K1)} MeV`, 26, 166, C.cam, "left", 12);
+        chu(ok ? `K sau = ${soDo(kSau)} MeV` : "Không xảy ra phản ứng", 494, 166, ok ? C.luc : C.doTham, "right", 12);
+        thanh(26, 180, 468, clamp(kSau / 28, 0, 1), ok ? (rxn.dE >= 0 ? C.luc : C.xanh) : C.doTham);
         return [
           ["Bảo toàn $A, Z$", `ΣA=${rxn.sA}, ΣZ=${rxn.sZ}`, ""],
           [String.raw`Năng lượng $\Delta E$`, rxn.dE, "MeV"],
-          [String.raw`Động năng sau $K_{\text{sau}}$`, ok ? kSau : 0, "MeV"]
+          [String.raw`Động năng sau $K_{\text{sau}}$`, ok ? kSau : "Không phản ứng", "MeV"]
         ];
       },
       thu: String.raw`Chọn phản ứng $\alpha + {}^{14}\mathrm{N} \to {}^{17}\mathrm{O} + \mathrm{p}$ và giảm $K_1$ xuống $1\,\mathrm{MeV}$. Vì sao phản ứng thu năng lượng không xảy ra?`,
@@ -8760,9 +8823,10 @@ function taoMoPhong12(h) {
         ["Hệ số nhân k (phân hạch)", "", 0.5, 2.0, 0.25, 1.0]
       ],
       buoc: 0.05,
+      anDieuKhien: ([mode]) => mode ? [1] : [],
       ve([cheDo, k], t = 0) {
         if (cheDo === 0) {
-          const trangThai = k < 1 ? "Tắt dần (k < 1)" : k === 1 ? "Ổn định — Lò phản ứng (k = 1)" : "Bùng nổ không kiểm soát (k > 1)";
+          const trangThai = k < 1 ? "Tắt dần (k < 1)" : k === 1 ? "Ổn định — Lò phản ứng (k = 1)" : "Vượt tới hạn (k > 1)";
           const colSt = k < 1 ? C.xanh : k === 1 ? C.luc : C.doTham;
           chu(trangThai, 260, 18, colSt, "center", 14);
           // 4 thế hệ phân hạch từ trái sang phải
@@ -8810,7 +8874,7 @@ function taoMoPhong12(h) {
           chu("n", 26, 92, C.cam, "center", 12);
           return [
             ["Hệ số nhân $k$", k, ""],
-            ["Thế hệ 4 ($k^3$)", pow(k, 3), "phân hạch"],
+            ["Kì vọng thế hệ 4 ($k^3$)", pow(k, 3), "phân hạch"],
             ["Chế độ lò", k < 1 ? "Tắt dần" : k === 1 ? "Ổn định" : "Vượt tới hạn", ""]
           ];
         }
@@ -8826,14 +8890,16 @@ function taoMoPhong12(h) {
           chu("²H", xD, yD, "white", "center", 12);
           cham(xT, yT, 16, C.luc);
           chu("³H", xT, yT, "white", "center", 12);
-          muiTen(xD + 18, yD, min(240, xD + 44), yD + 6 * (1 - u), C.xanh, 2);
-          muiTen(xT - 18, yT, max(280, xT - 44), yT - 6 * (1 - u), C.luc, 2);
+          if (xD < 220) {
+            muiTen(xD + 18, yD, min(240, xD + 44), yD + 6 * (1 - u), C.xanh, 2);
+            muiTen(xT - 18, yT, max(280, xT - 44), yT - 6 * (1 - u), C.luc, 2);
+          }
           chu("Nhiệt độ plasma ~ 10⁸ K", cx, 186, C.cam, "center", 13);
         } else {
           const u = (phase - 0.5) / 0.5;
           if (u < 0.35) vong(cx, cy, 18 + u * 110, C.cam, 3);
-          const xHe = cx - u * 130, yHe = cy - u * 36;
-          const xN = cx + u * 185, yN = cy + u * 36;
+          const xHe = cx - 34 - u * 96, yHe = cy - u * 36;
+          const xN = cx + 34 + u * 151, yN = cy + u * 36;
           cham(xHe, yHe, 18, C.tim);
           chu("⁴He", xHe, yHe, "white", "center", 12);
           chu("3,5 MeV", xHe, yHe + 26, C.tim, "center", 11);
@@ -8853,7 +8919,7 @@ function taoMoPhong12(h) {
     },
 
     "L12-B23": {
-      moTa: String.raw`So sánh bản chất các tia phóng xạ $\alpha$, $\beta^{-}$, $\beta^{+}$, $\gamma$ qua độ lệch trong điện trường đều và khả năng đâm xuyên vật liệu.`,
+      moTa: String.raw`So sánh bản chất các tia phóng xạ $\alpha$, $\beta^{-}$, $\beta^{+}$, $\gamma$ qua độ lệch trong điện trường đều và khả năng đâm xuyên vật liệu. Các mức cường độ, bề dày và độ suy giảm chỉ có tính minh họa.`,
       bien: [
         ["Thí nghiệm", ["Lệch trong điện trường đều", "Khả năng đâm xuyên vật liệu"], 0],
         ["Cường độ E / Độ dày chì", "", 1, 5, 1, 3]
@@ -8877,8 +8943,8 @@ function taoMoPhong12(h) {
           const kE = muc / 3;
           const yGamma = () => 103;
           const yAlpha = u => clamp(103 + 22 * kE * u * u, 34, 171);
-          const yBetaM = u => clamp(103 - 92 * kE * u * u, 34, 171);
-          const yBetaP = u => clamp(103 + 92 * kE * u * u, 34, 171);
+          const yBetaM = u => 103 - 92 * kE * u * u;
+          const yBetaP = u => 103 + 92 * kE * u * u;
           const curves = [
             [yGamma, C.tim, "γ (q = 0)"],
             [yAlpha, C.cam, "α (+2e)"],
@@ -8888,13 +8954,17 @@ function taoMoPhong12(h) {
           const wF = xR - xL;
           const frac = ((t * 0.9) % 1 + 1) % 1;
           for (const [fn, col, lbl] of curves) {
-            duong(xL, wF, fn, col);
-            cham(xL + wF * frac, fn(frac), 4.5, col);
-            chu(lbl, xR + 6, clamp(fn(1), 36, 170), col, "left", 11);
+            const end = min(1, sqrt(70 / (abs(fn(1) - 103) || 1)));
+            duong(xL, round(wF * end), u => fn(u * end), col);
+            const u = min(frac, end);
+            cham(xL + wF * u, fn(u), 4.5, col);
+            const labelY = fn === yAlpha ? max(120, fn(1)) : clamp(fn(end), 36, 170);
+            chu(lbl, xR + 6, labelY, col, "left", 11);
           }
           return [
             [String.raw`Tia $\alpha$ ($+2e$)`, "Lệch ít về bản âm", ""],
             [String.raw`Tia $\beta^{-}$ ($-e$)`, "Lệch mạnh về bản dương", ""],
+            [String.raw`Tia $\beta^{+}$ ($+e$)`, "Lệch mạnh về bản âm", ""],
             [String.raw`Tia $\gamma$ ($q = 0$)`, "Đi thẳng", ""]
           ];
         }
@@ -8944,7 +9014,9 @@ function taoMoPhong12(h) {
       buoc: 0.5,
       donVi: "ngày",
       tocDo: 1.5,
+      ketThuc: ([T]) => 4 * T,
       ve([T, N0], t = 0) {
+        t = min(t, 4 * T);
         const fracRem = pow(2, -t / T);
         const N_t = N0 * fracRem;
         const dN = N0 - N_t;
@@ -15186,7 +15258,11 @@ const nganHangTraLoiNgan12 = [
     return Number(sach);
   }
   function khopSo(nhap, chuan) {
-    const val = docSo(nhap);
+    // Với đáp án hàng nghìn, nhận cả cách viết của soDo (6.000 hoặc 1.234,5).
+    // Giữ dấu chấm thập phân cho các đáp án nhỏ như 0.125 và 1.600.
+    const s = String(nhap).trim();
+    const tachNghin = Math.abs(chuan) >= 1000 && /^[+-]?[1-9]\d{0,2}(?:\.\d{3})+(?:,\d+)?$/.test(s);
+    const val = docSo(tachNghin ? s.replaceAll(".", "") : s);
     if (!Number.isFinite(val)) return false;
     return Math.abs(val - chuan) <= Math.max(1e-3, Math.abs(chuan) * 1e-3);
   }
@@ -15236,11 +15312,8 @@ const nganHangTraLoiNgan12 = [
   }
   function doiLop(n) {
     if (!cacLop.includes(n) || n === lop) return;
-    if (location.hash === "#thi" && phienThi && !phienThi.daNop &&
-        !confirm("Đổi lớp sẽ kết thúc bài thi đang làm và bỏ các câu trả lời chưa nộp. Tiếp tục?")) return;
-    dongDongHoThi();
+    if (!roiPhienThi()) return;
     dongThiNghiem();
-    phienThi = null;
     baiDangDoc = null;
     dsCau = [];
     tamDS = {};
@@ -15531,7 +15604,9 @@ const nganHangTraLoiNgan12 = [
       ctx.textAlign = can;
       ctx.textBaseline = "middle";
       ctx.fillStyle = mau;
-      ctx.fillText(s, x, y);
+      const w = ctx.measureText(s).width;
+      const left = can === "right" ? w : can === "center" ? w / 2 : 0;
+      ctx.fillText(s, Math.max(4 + left, Math.min(x, 516 - w + left)), y);
     }
     // Đặt công thức trên hình theo cùng hệ tọa độ với canvas.
     const nhanToan = new Map();
@@ -15621,7 +15696,7 @@ const nganHangTraLoiNgan12 = [
           muiTen(60, 144, 477, 144, mo, 1.6);
           chu("x", 40, 106, mo);
           chu("t", 490, 144, mo);
-          chu("T", 450, 188, mo);
+          chu("T", 469, 186, mo);
           net(450, 102, 450, 174, nhat, 1.5, true);
           duong(60, 390, u => 144 - 4.6 * x(u), xanh);
           cham(60 + 390 * pha, 144 - 4.6 * liDo, 6, doTham);
@@ -15737,12 +15812,12 @@ const nganHangTraLoiNgan12 = [
           hop(82, 28, 96, 7, mo, 3);
           const dy = 28 * cos(w1 * t);
           const yVat = 104 + dy;
-          const step = (yVat - 40) / 10;
+          const step = (yVat - 35) / 10;
           for (let i = 0; i < 10; i++) {
             net(130 + (i ? (i % 2 ? -10 : 10) : 0), 35 + i * step, 130 + (i === 9 ? 0 : (i % 2 ? 10 : -10)), 35 + (i + 1) * step, mo, 2.2);
           }
           net(76, 118, 184, 118, nhat, 1.5, true);
-          const sz = 16 + Math.sqrt(m) * 0.45;
+          const sz = 24 + Math.sqrt(m) * 0.45;
           hop(130 - sz / 2, yVat, sz, 28, xanh, 6);
           chu(`${m}g`, 130, yVat + 14, "white", "center", 11);
           chu(`T₁ = ${soDo(T1)} s`, 130, 188, xanh, "center", 14);
@@ -15751,8 +15826,8 @@ const nganHangTraLoiNgan12 = [
           // Con lắc đơn (phải)
           chu("Con lắc đơn", 390, 16, luc, "center", 14);
           hop(342, 28, 96, 7, mo, 3);
-          const goc = 0.34 * cos(w2 * t);
-          const Lpx = 52 + 44 * l;
+          const goc = 0.17 * cos(w2 * t);
+          const Lpx = 24 + 52 * l;
           const bx = 390 + Lpx * sin(goc), by = 35 + Lpx * cos(goc);
           net(390, 35, 390, 35 + Lpx, nhat, 1.5, true);
           net(390, 35, bx, by, mo, 2.2);
@@ -15818,8 +15893,8 @@ const nganHangTraLoiNgan12 = [
           net(xN, 42, xN, 158, cam, 1.5, true);
           cham(xM, yOf(4), 7, doTham);
           cham(xN, yOf(4 + d), 7, cam);
-          chu("M", xM, 30, doTham, "center", 15);
-          chu("N", xN, 30, cam, "center", 15);
+          chu(d ? "M" : "M = N", xM, 30, doTham, "center", 15);
+          if (d) chu("N", xN, 30, cam, "center", 15);
           if (d > 0) doDai(xM, xN, 166, `d = ${d} cm`, mo);
           const ratio = (2 * d / L) % 2;
           const eps = 1e-6;
@@ -15827,7 +15902,7 @@ const nganHangTraLoiNgan12 = [
           if (abs(ratio) < eps || abs(ratio - 2) < eps) trangThai = "Cùng pha";
           else if (abs(ratio - 1) < eps) trangThai = "Ngược pha";
           else if (abs(ratio - 0.5) < eps || abs(ratio - 1.5) < eps) trangThai = "Vuông pha";
-          return [[String.raw`Độ lệch pha $\Delta\varphi/\pi$`, 2 * d / L, "π rad"], ["Trạng thái $M, N$", trangThai, ""], [String.raw`Tỉ số $d/\lambda$`, d / L, ""]];
+          return [[String.raw`Độ lệch pha $\Delta\varphi$`, 2 * d / L, "π rad"], ["Trạng thái $M, N$", trangThai, ""], [String.raw`Tỉ số $d/\lambda$`, d / L, ""]];
         },
         thu: String.raw`Với $\lambda = 8\,\mathrm{cm}$, đặt $d = 4\,\mathrm{cm}$ rồi $d = 8\,\mathrm{cm}$ và bấm Chạy. Chuyển động của $M$ và $N$ khác nhau thế nào?`,
         giai: String.raw`Tại $d = 4\,\mathrm{cm} = \frac{\lambda}{2}$, $M$ và $N$ luôn đi ngược chiều nhau (ngược pha). Tại $d = 8\,\mathrm{cm} = \lambda$, $M$ và $N$ luôn lên xuống đồng bộ (cùng pha).`
@@ -15850,17 +15925,20 @@ const nganHangTraLoiNgan12 = [
         giai: String.raw`Điện trường và từ trường vẫn dao động cùng pha. Tốc độ truyền trong chân không không đổi nên bước sóng giảm từ $3\,\mathrm{m}$ xuống $1{,}5\,\mathrm{m}$.`
       },
       B09: {
-        moTa: String.raw`Chuyển giữa thí nghiệm Young (vân sáng/tối ánh sáng) và giao thoa sóng cơ 2 nguồn cùng pha trên mặt nước.`,
+        moTa: String.raw`Chọn thí nghiệm Young để đo khoảng vân hoặc chọn hai nguồn sóng nước cùng pha để đếm cực trị. Trên mặt nước, đường xanh liền chỉ cực đại, nét đỏ đứt chỉ cực tiểu. Chỉ đếm các điểm nằm giữa hai nguồn.`,
         bien: [
           ["Chế độ", ["Thí nghiệm Young (Ánh sáng)", "Giao thoa sóng cơ (2 nguồn)"], 0],
-          ["Bước sóng λ", "nm / ×10⁻²m", 400, 680, 20, 560],
-          ["Khoảng khe a / S₁S₂", "mm / cm×10", 0.4, 1.5, 0.1, 1],
-          ["Khoảng cách D", "m", 1, 3, 0.1, 2]
+          ["Bước sóng λ", "nm", 400, 680, 20, 560],
+          ["Khoảng cách hai khe a", "mm", 0.4, 1.5, 0.1, 1],
+          ["Khoảng cách D", "m", 1, 3, 0.1, 2],
+          ["Bước sóng λ trên nước", "cm", 4, 6.8, 0.2, 4],
+          ["Khoảng cách S₁S₂", "cm", 4, 15, 1, 10]
         ],
-        ve([cheDo, L, a, D]) {
+        anDieuKhien: ([mode]) => mode ? [1, 2, 3] : [4, 5],
+        ve([cheDo, L, a, D, lamCm = 4, s1s2 = 10]) {
           if (cheDo === 0) {
             const i = L * D / a / 1000;
-            const hue = Math.max(0, 270 - (L - 420) * 1.2);
+            const hue = Math.max(0, 270 - (L - 400) * 1.14);
             hop(14, 48, 492, 90, "#0d192f", 9);
             for (let j = -240; j < 240; j++) {
               const cuongDo = cos(Math.PI * j / (40 * i)) ** 2;
@@ -15878,16 +15956,14 @@ const nganHangTraLoiNgan12 = [
             return [["Khoảng vân $i$", i, "mm"], ["Vân sáng $k = 2$", 2 * i, "mm"]];
           }
           // Chế độ 1: Giao thoa sóng cơ 2 nguồn cùng pha
-          const lamCm = L / 100; // 4.0 .. 6.8 cm
-          const s1s2 = Math.round(a * 100) / 10; // 4.0 .. 15.0 cm
           const halfPx = 22 * s1s2 / 2;
-          const x1 = 260 - halfPx, x2 = 260 + halfPx, yS = 108;
+          const x1 = 260 - halfPx, x2 = 260 + halfPx, yS = 92;
           hop(20, 16, 480, 174, "#0d1b34", 12);
           // Vẽ các vòng sóng đồng tâm quanh S1, S2
           const lamPx = 22 * lamCm;
           ctx.lineWidth = 1.4;
           for (const sx of [x1, x2]) {
-            for (let r = lamPx * 0.5; r < 240; r += lamPx) {
+            for (let r = lamPx * 0.5; r <= Math.hypot(235 + halfPx, 71); r += lamPx) {
               // Chỉ nối các điểm trên mặt nước để vòng sóng không tràn khung.
               ctx.beginPath();
               ctx.strokeStyle = "rgba(110,185,255,0.28)";
@@ -15896,7 +15972,7 @@ const nganHangTraLoiNgan12 = [
               for (let j = 0; j <= 720; j++) {
                 const goc = j * tau / 720;
                 const x = sx + r*cos(goc), y = yS + r*sin(goc);
-                if (x < 25 || x > 495 || y < 21 || y > 185) {
+                if (x < 25 || x > 495 || y < 21 || y > 157) {
                   dangVe = false;
                   continue;
                 }
@@ -15910,21 +15986,38 @@ const nganHangTraLoiNgan12 = [
           // Vẽ đường trung trực & các cực đại / cực tiểu trên đoạn S1S2
           net(x1, yS, x2, yS, "rgba(255,255,255,0.4)", 1.5, true);
           const kMax = Math.floor(s1s2 / lamCm - 1e-9);
-          for (let k = -kMax; k <= kMax; k++) {
-            const px = 260 + k * (lamPx / 2);
-            net(px, 24, px, 182, k === 0 ? "#4ade80" : "rgba(74,222,128,0.6)", k === 0 ? 2.4 : 1.8);
-            cham(px, yS, 4, "#4ade80");
+          // Với hiệu đường đi Δ, bán trục thực của hypebol bằng |Δ|/2.
+          function van(goc, cucDai) {
+            const aPx = goc * lamPx / 2;
+            const b2 = halfPx ** 2 - aPx ** 2;
+            if (b2 <= 0) return;
+            const mau = cucDai ? "#4ade80" : "#fb8585";
+            ctx.beginPath();
+            ctx.strokeStyle = mau;
+            ctx.lineWidth = cucDai ? 2 : 1.5;
+            ctx.setLineDash(cucDai ? [] : [4, 4]);
+            let batDau = true;
+            for (let y = -66; y <= 66; y++) {
+              const x = 260 + aPx * sqrt(1 + y * y / b2);
+              if (x < 26 || x > 494) continue;
+              if (batDau) ctx.moveTo(x, yS + y);
+              else ctx.lineTo(x, yS + y);
+              batDau = false;
+            }
+            ctx.stroke();
+            cham(260 + aPx, yS, 4.5, mau);
           }
+          for (let k = -kMax; k <= kMax; k++) van(k, true);
           const kMin = Math.floor(s1s2 / lamCm - 0.5 - 1e-9);
-          for (let k = -kMin - 1; k <= kMin; k++) {
-            const px = 260 + (k + 0.5) * (lamPx / 2);
-            if (px > x1 + 4 && px < x2 - 4) net(px, 32, px, 174, "rgba(248,113,113,0.5)", 1.3, true);
+          for (let k = -kMin - 1; k <= kMin; k++) van(k + 0.5, false);
+          ctx.setLineDash([]);
+          // Đánh dấu từ phía trên để không che cực trị sát nguồn.
+          for (const [sx, ten] of [[x1, "S₁"], [x2, "S₂"]]) {
+            hop(sx - 16, yS - 46, 32, 23, "#0d1b34", 5);
+            chu(ten, sx, yS - 34, "#fbbf24");
+            muiTen(sx, yS - 21, sx, yS - 6, "#fbbf24", 2.6);
           }
-          cham(x1, yS, 7, "#fbbf24");
-          cham(x2, yS, 7, "#fbbf24");
-          chu("S₁", x1, yS - 18, "#fbbf24", "center", 13);
-          chu("S₂", x2, yS - 18, "#fbbf24", "center", 13);
-          chu(`S₁S₂ = ${soDo(s1s2)} cm, λ = ${soDo(lamCm)} cm`, 260, 176, "#e2ecff", "center", 13);
+          chu(`S₁S₂ = ${soDo(s1s2)} cm, λ = ${soDo(lamCm)} cm`, 260, 175, "#e2ecff");
           const soCD = 2 * kMax + 1;
           const soCT = 2 * (kMin + 1);
           return [["Bước sóng $\\lambda$", lamCm, "cm"], ["Cực đại trên $S_1S_2$", soCD, "điểm"], ["Cực tiểu trên $S_1S_2$", soCT, "điểm"]];
@@ -15983,7 +16076,7 @@ const nganHangTraLoiNgan12 = [
           const eps = dsEps[mt] || 1;
           if (eps > 1) {
             hop(16, 12, 488, 182, mt === 1 ? "rgba(245,180,40,0.12)" : mt === 2 ? "rgba(100,180,255,0.14)" : "rgba(40,160,240,0.18)", 12);
-            chu(`Điện môi ε = ${eps}`, 488, 28, mo, "right", 13);
+            chu(`Điện môi ε = ${eps}`, 260, 14, mo, "center", 13);
           }
           const F = 90 * abs(a * b) / (eps * r ** 2), huong = Math.sign(a * b);
           const d = 38 + 4 * r;
@@ -16044,7 +16137,7 @@ const nganHangTraLoiNgan12 = [
       B23: {
         moTa: "Bắn hạt mang điện bay ngang vào giữa hai bản phẳng dài 10 cm, cách nhau 4 cm (bản trên dương, bản dưới âm). Quan sát quỹ đạo parabol.",
         bien: [
-          ["Loại hạt", ["Electron (−e)", "Hạt dương (+e)"], 0],
+          ["Loại hạt", ["Electron (−e)", "Positron (+e)"], 0],
           ["Hiệu điện thế U", "V", 0, 100, 5, 40],
           ["Tốc độ đầu v₀", "×10⁶ m/s", 2, 10, 0.5, 5]
         ],
@@ -16053,7 +16146,7 @@ const nganHangTraLoiNgan12 = [
           const xL = 90, xR = 430, yTop = 32, yBot = 174, yMid = 103;
           hop(xL, yTop - 10, xR - xL, 10, doTham, 4);
           hop(xL, yBot, xR - xL, 10, xanh, 4);
-          for (let x = 120; x <= 400; x += 56) {
+          for (let x = 120; U && x <= 400; x += 56) {
             chu("+", x, yTop - 5, "white", "center", 12);
             chu("−", x, yBot + 5, "white", "center", 12);
             if (U > 0) muiTen(x, yTop + 6, x, yBot - 6, nhat, 1.5);
@@ -16088,7 +16181,7 @@ const nganHangTraLoiNgan12 = [
             // Bay thẳng tiếp tuyến sau khi thoát bản
             const vy = signY * aMag * (Lplate / v0SI);
             const slope = (vy / v0SI) * (pyPerM / pxPerM);
-            const xOut = Math.min(494, xR + 60);
+            const xOut = xR + Math.min(60, (87 - abs(yEndPx - yMid)) / (abs(slope) || 1));
             const yOut = Math.max(16, Math.min(190, yEndPx + slope * (xOut - xR)));
             net(xR, yEndPx, xOut, yOut, duongHat ? doTham : luc, 2.2, true);
             cham(xOut, yOut, 5.5, duongHat ? doTham : luc);
@@ -16098,13 +16191,13 @@ const nganHangTraLoiNgan12 = [
           dienTich(50, yMid, duongHat ? 1 : -1, 11);
           chu(chamBan ? "Chạm bản tụ" : "Thoát khỏi bản", 260, 14, chamBan ? cam : luc, "center", 13);
           return [
-            ["Độ lệch $|y|$ cuối bản", Math.min(yEndM, halfGapM) * 100, "cm"],
+            [chamBan ? "Độ lệch khi chạm" : "Độ lệch cuối bản", Math.min(yEndM, halfGapM) * 100, "cm"],
             ["Điện trường $E$", E, "V/m"],
             ["Trạng thái", chamBan ? `Chạm ở x = ${soDo(xStopM * 100)} cm` : "Thoát ra ngoài", ""]
           ];
         },
-        thu: String.raw`Tăng tốc độ đầu $v_0$ lên gấp đôi (giữ nguyên $U$). Độ lệch của hạt khi ra khỏi bản thay đổi thế nào?`,
-        giai: String.raw`Vì $y = \frac{|q|E}{2mv_0^2}x^2$, khi $v_0$ tăng gấp đôi thì độ lệch $y$ giảm đi 4 lần (hạt bay qua nhanh hơn nên bị bẻ cong ít hơn).`
+        thu: String.raw`Đặt $U = 20\,\mathrm{V}$ rồi tăng $v_0$ từ $5$ lên $10$ triệu mét mỗi giây. Độ lệch của hạt ở cuối bản thay đổi thế nào?`,
+        giai: String.raw`Ở cả hai tốc độ, hạt đều ra khỏi vùng giữa hai bản. Vì $y = \frac{|q|EL^2}{2mv_0^2}$, tăng gấp đôi tốc độ làm độ lệch giảm còn một phần tư, từ khoảng $1{,}76\,\mathrm{cm}$ xuống $0{,}44\,\mathrm{cm}$. Nếu hạt chạm bản trước khi bay hết chiều dài $L$, mô phỏng dừng quỹ đạo tại điểm chạm.`
       },
       B14: {
         moTa: String.raw`Cho điện tích $q$ đi từ $M$ đến $N$. So sánh thế năng tại hai điểm và công của lực điện.`,
@@ -16185,10 +16278,12 @@ const nganHangTraLoiNgan12 = [
         ve([loai, U, R0]) {
           const iOf = u => loai === 0 ? u / R0 : loai === 1 ? u / (R0 * (1 + 0.045 * u)) : u * (1 + 0.04 * u) / R0;
           const I = iOf(U), Reff = U > 0 ? U / I : R0;
-          const x = 62 + 16 * U, y = Math.max(22, 164 - 34 * I);
+          const buocI = Math.max(0.25, Math.ceil(Math.max(iOf(24), 24 / R0)) / 4);
+          const yI = i => 164 - 34 * i / buocI;
+          const x = 62 + 16 * U, y = yI(I);
           for (let i = 1; i <= 4; i++) {
             net(62, 164 - 34 * i, 446, 164 - 34 * i);
-            chu(i, 42, 164 - 34 * i, mo);
+            chu(soDo(i * buocI), 36, 164 - 34 * i, mo);
             net(62 + 96 * i, 164, 62 + 96 * i, 30);
             chu(i * 6, 62 + 96 * i, 184, mo);
           }
@@ -16198,12 +16293,12 @@ const nganHangTraLoiNgan12 = [
           chu("U (V)", 488, 185, mo, "center", 15);
           chu("0", 44, 182);
           // Đường tham chiếu Ohm nét đứt khi xem linh kiện phi tuyến
-          if (loai !== 0) net(62, 164, 446, Math.max(22, 164 - 34 * 24 / R0), nhat, 1.8, true);
-          duong(62, 384, s => Math.max(22, 164 - 34 * iOf(24 * s)), loai === 0 ? xanh : loai === 1 ? cam : luc);
+          if (loai !== 0) net(62, 164, 446, yI(24 / R0), nhat, 1.8, true);
+          duong(62, 384, s => yI(iOf(24 * s)), loai === 0 ? xanh : loai === 1 ? cam : luc);
           net(x, y, x, 164, doTham, 2, true);
           net(x, y, 62, y, doTham, 2, true);
           cham(x, y, 6, doTham);
-          return [["Hiệu điện thế $U$", U, "V"], ["Điện trở tức thời $U/I$", Reff, "Ω"], ["Cường độ $I$", I, "A"]];
+          return [["Hiệu điện thế $U$", U, "V"], [U ? "Điện trở tức thời $U/I$" : "Điện trở chuẩn $R_0$", Reff, "Ω"], ["Cường độ $I$", I, "A"]];
         },
         thu: "Chuyển sang chế độ Đèn sợi đốt rồi tăng U từ 4 V lên 24 V. Đường I–U cong xuống hay cong lên, và điện trở thay đổi thế nào?",
         giai: "Khi tăng U, dây tóc nóng lên làm điện trở tăng nên đường I–U uốn cong xuống dưới đường thẳng Ohm. Ngược lại, nhiệt trở NTC có đường uốn cong lên trên."
@@ -16262,7 +16357,7 @@ const nganHangTraLoiNgan12 = [
           muiTen(gx, gy, gx, 28, mo, 1.6);
           muiTen(gx, gy, 500, gy, mo, 1.6);
           chu("U", gx - 12, 34, mo, "center", 13);
-          chu("I", 502, gy, mo, "center", 13);
+          chu("I", 502, gy + 14, mo, "center", 13);
           const iMaxPlot = Math.max(4, I * 1.3);
           const xOfI = i => gx + Math.min(i / iMaxPlot, 1) * gw;
           const yOfU = v => gy - (Math.max(0, v) / 12) * gh;
@@ -16313,7 +16408,7 @@ const nganHangTraLoiNgan12 = [
           const P = e * e * R / (R + r) ** 2;
           const Pmax = e * e / (4 * r);
           const H = 100 * R / (R + r);
-          const gx = 54, gy = 172, gw = 420, gh = 132;
+          const gx = 54, gy = 172, gw = 385, gh = 132;
           muiTen(gx, gy, gx, 22, mo, 1.8);
           muiTen(gx, gy, 496, gy, mo, 1.8);
           chu("P (W)", 54, 13, xanh, "center", 13);
@@ -16330,7 +16425,7 @@ const nganHangTraLoiNgan12 = [
           chu(`R = r = ${soDo(r)} Ω`, xr, 28, cam, "center", 12);
           // Đường cong P(R)
           duong(gx, gw, u => {
-            const rv = Math.max(0.05, 16 * u);
+            const rv = 16 * u;
             const pv = e * e * rv / (rv + r) ** 2;
             return gy - (pv / Pmax) * (gh - 8);
           }, xanh);
@@ -16344,7 +16439,13 @@ const nganHangTraLoiNgan12 = [
           const yP = gy - (P / Pmax) * (gh - 8);
           net(xR, yP, xR, gy, doTham, 1.5, true);
           cham(xR, yP, 6, doTham);
-          chu("H(R)", 474, 48, luc, "right", 13);
+          const yH = gy - H / 100 * (gh - 8);
+          vong(xR, yH, 6, luc, 2.5);
+          net(gx + gw, gy, gx + gw, 48, luc, 1.2, true);
+          chu("H (%)", 466, 18, luc, "center", 13);
+          chu("100", 465, 48, luc, "center", 12);
+          chu("50", 465, 110, luc, "center", 12);
+          chu(soDo(Pmax), gx - 8, 48, xanh, "right", 12);
           return [["Công suất $P_N$", P, "W"], ["Cực đại $P_{\\max}$", Pmax, "W"], ["Hiệu suất $H$", H, "%"]];
         },
         thu: String.raw`Giữ $\mathcal{E} = 12\,\mathrm{V}, r = 2\,\mathrm{\Omega}$. So sánh công suất mạch ngoài tại $R = 1\,\mathrm{\Omega}$ và $R = 4\,\mathrm{\Omega}$.`,
@@ -16378,11 +16479,14 @@ const nganHangTraLoiNgan12 = [
             <path d="M8 3h8M10 3v6L4 19q-1 2 2 2h12q3 0 2-2L14 9V3M7 14h10"/>
           </svg>Thí nghiệm ảo
         </h3>
-        <button class="lab-reset">Đặt lại</button>
+        <div class="lab-actions">
+          <button class="lab-zoom" aria-pressed="false">Phóng to</button>
+          <button class="lab-reset">Đặt lại</button>
+        </div>
       </div>
       <p class="lab-intro">${vanBanToan(tn.moTa)}</p>
       <div class="lab-board">
-        <div class="lab-figure"></div>
+        <div class="lab-viewport"><div class="lab-figure"></div></div>
         ${tn.buoc ? `<div class="lab-time">
           <div class="lab-actions">
             <button class="lab-run">▶ Chạy</button>
@@ -16408,6 +16512,22 @@ const nganHangTraLoiNgan12 = [
     const dongHo = lab.querySelector(".lab-time span");
     const dieuKhien = lab.querySelectorAll("input,select");
     let t = 0, chay = false, khung = 0, moc = null, nhanCu = "";
+    const gioiHan = () => tn.ketThuc ? tn.ketThuc(giaTri) : Infinity;
+    const khungHinh = lab.querySelector(".lab-viewport");
+    const phongTo = lab.querySelector(".lab-zoom");
+    phongTo.onclick = () => {
+      const lon = khungHinh.classList.toggle("zoomed");
+      phongTo.textContent = lon ? "Thu nhỏ" : "Phóng to";
+      phongTo.setAttribute("aria-pressed", String(lon));
+      khungHinh.tabIndex = lon ? 0 : -1;
+      khungHinh.scrollLeft = (khungHinh.scrollWidth - khungHinh.clientWidth) / 2;
+      doiKichThuoc();
+    };
+    function capNhatCheDo() {
+      const an = tn.anDieuKhien?.(giaTri) || [];
+      dieuKhien.forEach((nut, i) => nut.closest("label").hidden = an.includes(i));
+      if (dongHo) dongHo.parentElement.hidden = gioiHan() === 0;
+    }
     function veLai() {
       if (tn._capNhatMau) tn._capNhatMau();
       ctx.clearRect(0, 0, 520, 206);
@@ -16422,7 +16542,12 @@ const nganHangTraLoiNgan12 = [
         const o = ketQua.children[i].lastElementChild;
         if (o.textContent !== s) o.textContent = s;
       });
-      if (dongHo) dongHo.textContent = `t = ${soDo(Math.round(t * 100) / 100)} ${donVi}`;
+      if (dongHo) {
+        dongHo.textContent = `t = ${soDo(t)} ${donVi}`;
+        const het = t >= gioiHan();
+        nutChay.textContent = chay ? "Ⅱ Tạm dừng" : het ? "↻ Chạy lại" : "▶ Chạy";
+        lab.querySelector(".lab-step").disabled = het;
+      }
     }
     function doiKichThuoc() {
       const tiLe = Math.max(1, (canvas.clientWidth || 520) * (window.devicePixelRatio || 1) / 520);
@@ -16445,28 +16570,38 @@ const nganHangTraLoiNgan12 = [
       nut.oninput = () => {
         giaTri[i] = Number(nut.value);
         capNhatNut(nut, i);
-        if (ma === "B02" || ma === "B16") t = 0;
+        if (tn.ketThuc || ma === "B02" || ma === "B16" || nut.type === "select") {
+          t = 0;
+          moc = null;
+        }
+        if (!gioiHan()) batTat(false);
+        capNhatCheDo();
         veLai();
       };
     });
     function tienThoiGian(now) {
-      if (moc !== null) t += (now - moc) / 1000 * (tn.tocDo || 1);
+      if (moc !== null) t = Math.min(gioiHan(), t + (now - moc) / 1000 * (tn.tocDo || 1));
       moc = now;
+      if (t >= gioiHan()) batTat(false);
       veLai();
-      khung = requestAnimationFrame(tienThoiGian);
+      if (chay) khung = requestAnimationFrame(tienThoiGian);
     }
     function batTat(bat) {
       chay = bat;
       cancelAnimationFrame(khung);
       moc = null;
       if (chay) khung = requestAnimationFrame(tienThoiGian);
-      if (nutChay) nutChay.textContent = chay ? "Ⅱ Tạm dừng" : "▶ Chạy";
+      if (nutChay) nutChay.textContent = chay ? "Ⅱ Tạm dừng" : t >= gioiHan() ? "↻ Chạy lại" : "▶ Chạy";
     }
     if (nutChay) {
-      nutChay.onclick = () => batTat(!chay);
+      nutChay.onclick = () => {
+        if (!gioiHan()) return;
+        if (t >= gioiHan()) { t = 0; veLai(); }
+        batTat(!chay);
+      };
       lab.querySelector(".lab-step").onclick = () => {
         batTat(false);
-        t = Math.round((t + tn.buoc) * 1e6) / 1e6;
+        t = Math.min(gioiHan(), Math.round((t + tn.buoc) * 1e6) / 1e6);
         veLai();
       };
     }
@@ -16478,8 +16613,10 @@ const nganHangTraLoiNgan12 = [
         capNhatNut(nut, i);
       });
       lab.querySelector("details").open = false;
+      capNhatCheDo();
       veLai();
     };
+    capNhatCheDo();
     const theoDoi = typeof ResizeObserver !== "undefined" ? new ResizeObserver(doiKichThuoc) : null;
     if (theoDoi) theoDoi.observe(canvas);
     doiKichThuoc();
@@ -16963,7 +17100,22 @@ const nganHangTraLoiNgan12 = [
   let phienThi = null;
   let boDemThi = null;
 
+  function canhBaoDongTrang(e) {
+    if (!phienThi || phienThi.daNop) return;
+    e.preventDefault();
+    e.returnValue = true;
+  }
+
+  function roiPhienThi() {
+    if (phienThi && !phienThi.daNop &&
+        !confirm("Bạn chưa nộp bài. Nếu thoát, bạn sẽ mất các câu trả lời và danh sách câu đã đánh dấu. Bạn có muốn thoát không?")) return false;
+    dongDongHoThi();
+    phienThi = null;
+    return true;
+  }
+
   function dongDongHoThi() {
+    window.removeEventListener("beforeunload", canhBaoDongTrang);
     if (boDemThi) {
       clearInterval(boDemThi);
       boDemThi = null;
@@ -17156,6 +17308,7 @@ const nganHangTraLoiNgan12 = [
       daNop: false,
       locXem: "all"
     };
+    window.addEventListener("beforeunload", canhBaoDongTrang);
     if (phut > 0) {
       boDemThi = setInterval(() => {
         if (!phienThi || phienThi.daNop) { dongDongHoThi(); return; }
@@ -17172,9 +17325,8 @@ const nganHangTraLoiNgan12 = [
   }
 
   function hienChonDeThi() {
+    if (!roiPhienThi()) return;
     dongThiNghiem();
-    dongDongHoThi();
-    phienThi = null;
     const daHoanThanhDe = Object.keys(ketQuaDeThi).filter(k =>
       kyThi45.some(ky => k.startsWith(ky.ma + "-"))
     ).length;
@@ -17347,9 +17499,25 @@ const nganHangTraLoiNgan12 = [
 
   function nhapTLNThi(val) {
     if (!phienThi || phienThi.daNop) return;
-    phienThi.traLoi[phienThi.viTri] = val;
-    const nutSo = $(`.nums button[data-idx="${phienThi.viTri}"]`);
-    if (nutSo) nutSo.classList.toggle("done", val.trim() !== "");
+    const i = phienThi.viTri;
+    const truoc = daTraLoiThi(i);
+    phienThi.traLoi[i] = val;
+    const sau = daTraLoiThi(i);
+    if (truoc === sau) return;
+    // Giữ nguyên ô đang nhập và vị trí con trỏ.
+    $(`.nums button[data-idx="${i}"]`).classList.toggle("done", sau);
+    capNhatTienDoThi();
+  }
+
+  function soCauDaLamThi() {
+    return phienThi.cau.filter((_, i) => daTraLoiThi(i)).length;
+  }
+
+  function capNhatTienDoThi() {
+    const daLam = soCauDaLamThi(), tong = phienThi.cau.length;
+    $("#examCount").textContent = `${daLam}/${tong} đã làm`;
+    $("#examProgress").style.width = `${100 * daLam / tong}%`;
+    $("#examDone").textContent = `Đã làm: ${daLam}`;
   }
 
   function batTatDanhDau() {
@@ -17407,7 +17575,7 @@ const nganHangTraLoiNgan12 = [
 
   function nopBaiThi(tuDong = false) {
     if (!phienThi || phienThi.daNop) return;
-    const daLam = phienThi.cau.filter((_, i) => daTraLoiThi(i)).length;
+    const daLam = soCauDaLamThi();
     if (!tuDong && daLam < phienThi.cau.length) {
       if (typeof confirm === "function" && !confirm(`Bạn mới trả lời ${daLam}/${phienThi.cau.length} câu. Bạn có chắc muốn nộp bài ngay bây giờ?`)) return;
     }
@@ -17442,7 +17610,6 @@ const nganHangTraLoiNgan12 = [
     if (phienThi.daNop) { hienKetQuaThi(); return; }
     const q = phienThi.cau[phienThi.viTri];
     const tong = phienThi.cau.length;
-    const daLam = phienThi.cau.filter((_, i) => daTraLoiThi(i)).length;
     const danhDau = phienThi.danhDau.has(phienThi.viTri);
     const nhanLoai = q.loai === "mcq" ? "Phần I · Nhiều lựa chọn" : q.loai === "ds" ? "Phần II · Đúng / Sai" : "Phần III · Trả lời ngắn";
     const hinhHtml = q.hinh ? `<div class="q-figure">${q.hinh}</div>` : "";
@@ -17517,14 +17684,14 @@ const nganHangTraLoiNgan12 = [
         </section>
         <aside class="box">
           <div class="map">
-            <div class="q-row"><h3>Phiếu trả lời</h3><small>${daLam}/${tong} đã làm</small></div>
-            <div class="track"><i style="width:${100 * daLam / tong}%"></i></div>
+            <div class="q-row"><h3>Phiếu trả lời</h3><small id="examCount" aria-live="polite"></small></div>
+            <div class="track"><i id="examProgress"></i></div>
             <div class="nums">${phienThi.cau.map((_, i) => {
               const cls = [daTraLoiThi(i) ? "done" : "", phienThi.danhDau.has(i) ? "flagged" : ""].join(" ");
               return `<button class="num ${cls}" data-idx="${i}" aria-current="${i === phienThi.viTri}" onclick="chuyenCauThi(${i})">${i + 1}</button>`;
             }).join("")}</div>
             <div class="stats" style="margin-top:12px">
-              <span style="color:var(--blue)">Đã làm: ${daLam}</span>
+              <span id="examDone" style="color:var(--blue)"></span>
               <span style="color:var(--amber)">Đánh dấu: ${phienThi.danhDau.size}</span>
             </div>
             <hr>
@@ -17532,6 +17699,7 @@ const nganHangTraLoiNgan12 = [
           </div>
         </aside>
       </div>`;
+    capNhatTienDoThi();
   }
 
   function locXemThi(loai) {
@@ -17828,10 +17996,13 @@ const nganHangTraLoiNgan12 = [
   }
 
   // 13. Điều hướng nội bộ & phím tắt bàn phím
-  function dieuHuong() {
-    phienThi = null;
+  function dieuHuong(e) {
+    if (!roiPhienThi()) {
+      // Quay lại/tiến tới của trình duyệt đã đổi URL trước khi phát hashchange.
+      history.replaceState(history.state, "", e?.oldURL || "#thi");
+      return;
+    }
     dongThiNghiem();
-    dongDongHoThi();
     const [trang, p1, p2, p3, p4] = location.hash.slice(1).split("/");
     const menu = [
       ["", "Trang chủ"],
@@ -17918,6 +18089,13 @@ const nganHangTraLoiNgan12 = [
     if (cacLop.includes(n)) lop = n;
   } catch { choPhepLuu = false; }
   napLop(lop);
+  // Hỏi trước khi đổi trang để Hủy không thêm mục thừa vào lịch sử trình duyệt.
+  $("nav").addEventListener("click", e => {
+    if (!phienThi || phienThi.daNop || e.defaultPrevented || e.button !== 0 ||
+        e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    const link = e.target.closest('a[href^="#"]');
+    if (link && link.href !== location.href && !roiPhienThi()) e.preventDefault();
+  });
   window.addEventListener("hashchange", dieuHuong);
   window.addEventListener("DOMContentLoaded", dieuHuong);
 
