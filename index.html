@@ -19322,7 +19322,7 @@ const nganHangTraLoiNgan12 = [
   // 13. Bộ đếm người đang truy cập & tổng lượt xem (Firebase Realtime Database + chế độ dự phòng cục bộ)
   // Dán URL Firebase Realtime Database của bạn vào dưới đây (VD: "https://ten-du-an-default-rtdb.asia-southeast1.firebasedatabase.app")
   // Để trống "" sẽ tự động đếm số tab đang mở & lượt xem trên trình duyệt hiện tại.
-  const FIREBASE_DB_URL = "";
+  const FIREBASE_DB_URL = "https://dem-luot-truy-cap-default-rtdb.asia-southeast1.firebasedatabase.app";
   const SO_LUOT_KHOI_DAU = 0;
 
   const dinhDangLuot = new Intl.NumberFormat("vi-VN");
@@ -19330,13 +19330,20 @@ const nganHangTraLoiNgan12 = [
   const maPhienTab = "t_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
   let boDemOnline = null;
   let kenhTab = null;
+  let nguonSuKien = [];
+
+  function dongNguonSuKien() {
+    while (nguonSuKien.length) {
+      try { nguonSuKien.pop().close(); } catch {}
+    }
+  }
 
   function moTaTruyCap() {
     const onl = dinhDangLuot.format(thongKeTruyCap.online);
     const tong = dinhDangLuot.format(thongKeTruyCap.total);
     return thongKeTruyCap.trucTuyen
-      ? `Đang truy cập: ${onl} người · Tổng lượt xem: ${tong}`
-      : `Đang mở: ${onl} tab · Lượt xem trên máy: ${tong} (Dán FIREBASE_DB_URL trong index.html để đếm toàn cầu)`;
+      ? `Đang truy cập: ${onl} người · Tổng lượt xem: ${tong} (Đồng bộ trực tuyến)`
+      : `Đang mở: ${onl} tab · Lượt xem trên máy: ${tong} (Chế độ cục bộ — cần dán FIREBASE_DB_URL để đồng bộ mọi thiết bị)`;
   }
 
   function hienBoDemTruyCap() {
@@ -19351,6 +19358,9 @@ const nganHangTraLoiNgan12 = [
   }
 
   function capNhatHienThiTruyCap() {
+    if (thongKeTruyCap.total < thongKeTruyCap.online) {
+      thongKeTruyCap.total = thongKeTruyCap.online;
+    }
     const onlEl = $("#visitOnline"), totEl = $("#visitTotal"), pill = $("#visitPill");
     if (onlEl) onlEl.textContent = dinhDangLuot.format(thongKeTruyCap.online);
     if (totEl) totEl.textContent = dinhDangLuot.format(thongKeTruyCap.total);
@@ -19362,15 +19372,24 @@ const nganHangTraLoiNgan12 = [
   }
 
   function chayBoDemCucBo() {
+    dongNguonSuKien();
     thongKeTruyCap.trucTuyen = false;
     const khoaTabs = "vatli.local.tabs";
     const khoaLuot = "vatli.local.views";
+    const docLuot = () => {
+      try {
+        const v = Number(localStorage.getItem(khoaLuot) || 0);
+        return Number.isFinite(v) && v > 0 ? v : 1;
+      } catch {
+        return 1;
+      }
+    };
     const capNhatTab = (xoa = false) => {
       try {
         const now = Date.now();
         const ds = JSON.parse(localStorage.getItem(khoaTabs) || "{}");
         for (const [k, ts] of Object.entries(ds)) {
-          if (typeof ts !== "number" || now - ts > 15000) delete ds[k];
+          if (typeof ts !== "number" || now - ts > 25000) delete ds[k];
         }
         if (xoa) delete ds[maPhienTab];
         else ds[maPhienTab] = now;
@@ -19379,6 +19398,7 @@ const nganHangTraLoiNgan12 = [
       } catch {
         thongKeTruyCap.online = 1;
       }
+      thongKeTruyCap.total = Math.max(SO_LUOT_KHOI_DAU + docLuot(), thongKeTruyCap.online);
       capNhatHienThiTruyCap();
     };
     try {
@@ -19396,15 +19416,17 @@ const nganHangTraLoiNgan12 = [
     capNhatTab(false);
     if (typeof BroadcastChannel === "function") {
       try {
+        if (kenhTab) kenhTab.close();
         kenhTab = new BroadcastChannel("vatli.presence");
         kenhTab.onmessage = () => capNhatTab(false);
         kenhTab.postMessage("ping");
       } catch {}
     }
     if (boDemOnline) clearInterval(boDemOnline);
-    boDemOnline = setInterval(() => {
+    boDemOnline = setInterval(() => capNhatTab(false), 5000);
+    document.addEventListener("visibilitychange", () => {
       if (!document.hidden) capNhatTab(false);
-    }, 5000);
+    });
     window.addEventListener("storage", e => {
       if (e.key === khoaTabs || e.key === khoaLuot) capNhatTab(false);
     });
@@ -19421,6 +19443,32 @@ const nganHangTraLoiNgan12 = [
       return;
     }
     let dangChay = false;
+    let lechGioServer = 0;
+    const dsOnline = {};
+
+    const apDungOnline = (nowServer = Date.now() + lechGioServer, donRac = false) => {
+      let hoatDong = 0;
+      const canXoa = {};
+      let soXoa = 0;
+      for (const [k, ts] of Object.entries(dsOnline)) {
+        if (typeof ts === "number" && nowServer - ts <= 55000) hoatDong++;
+        else {
+          delete dsOnline[k];
+          if (donRac && soXoa < 20) { canXoa[k] = null; soXoa++; }
+        }
+      }
+      thongKeTruyCap.online = Math.max(1, hoatDong);
+      thongKeTruyCap.trucTuyen = true;
+      capNhatHienThiTruyCap();
+      if (donRac && soXoa > 0) {
+        fetch(`${dbUrl}/online.json`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(canXoa)
+        }).catch(() => {});
+      }
+    };
+
     const ghiNhanLuotXem = async () => {
       try {
         let daDem = false;
@@ -19434,7 +19482,7 @@ const nganHangTraLoiNgan12 = [
           if (!r.ok) throw new Error("HTTP " + r.status);
           const d = await r.json();
           if (d && typeof d.views === "number") {
-            thongKeTruyCap.total = SO_LUOT_KHOI_DAU + d.views;
+            thongKeTruyCap.total = Math.max(SO_LUOT_KHOI_DAU + d.views, thongKeTruyCap.online);
             thongKeTruyCap.trucTuyen = true;
             try { sessionStorage.setItem("vatli.counted.fb", "1"); } catch {}
             capNhatHienThiTruyCap();
@@ -19444,7 +19492,7 @@ const nganHangTraLoiNgan12 = [
           if (r.ok) {
             const v = await r.json();
             if (typeof v === "number") {
-              thongKeTruyCap.total = SO_LUOT_KHOI_DAU + v;
+              thongKeTruyCap.total = Math.max(SO_LUOT_KHOI_DAU + v, thongKeTruyCap.online);
               thongKeTruyCap.trucTuyen = true;
               capNhatHienThiTruyCap();
             }
@@ -19456,7 +19504,7 @@ const nganHangTraLoiNgan12 = [
     };
 
     const nhipTim = async () => {
-      if (dangChay || document.hidden) return;
+      if (dangChay) return;
       dangChay = true;
       try {
         const putRes = await fetch(`${dbUrl}/online/${maPhienTab}.json`, {
@@ -19466,32 +19514,22 @@ const nganHangTraLoiNgan12 = [
         });
         if (!putRes.ok) throw new Error("HTTP " + putRes.status);
         const nowServer = Number(await putRes.json()) || Date.now();
+        lechGioServer = nowServer - Date.now();
         const [onlRes, viewsRes] = await Promise.all([
           fetch(`${dbUrl}/online.json`),
           fetch(`${dbUrl}/stats/views.json`)
         ]);
         if (onlRes.ok) {
           const ds = (await onlRes.json()) || {};
-          let hoatDong = 0;
-          const canXoa = {};
-          let soXoa = 0;
-          for (const [k, ts] of Object.entries(ds)) {
-            if (typeof ts === "number" && nowServer - ts <= 65000) hoatDong++;
-            else if (soXoa < 20) { canXoa[k] = null; soXoa++; }
-          }
-          thongKeTruyCap.online = Math.max(1, hoatDong);
-          thongKeTruyCap.trucTuyen = true;
-          if (soXoa > 0) {
-            fetch(`${dbUrl}/online.json`, {
-              method: "PATCH",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(canXoa)
-            }).catch(() => {});
-          }
+          Object.keys(dsOnline).forEach(k => delete dsOnline[k]);
+          Object.assign(dsOnline, ds);
+          apDungOnline(nowServer, true);
         }
         if (viewsRes.ok) {
           const v = await viewsRes.json();
-          if (typeof v === "number") thongKeTruyCap.total = SO_LUOT_KHOI_DAU + v;
+          if (typeof v === "number") {
+            thongKeTruyCap.total = Math.max(SO_LUOT_KHOI_DAU + v, thongKeTruyCap.online);
+          }
         }
         capNhatHienThiTruyCap();
       } catch {
@@ -19501,16 +19539,68 @@ const nganHangTraLoiNgan12 = [
       }
     };
 
+    const batLuongRealtime = () => {
+      if (typeof EventSource !== "function") return;
+      dongNguonSuKien();
+      try {
+        const esOnl = new EventSource(`${dbUrl}/online.json`);
+        const xuLyOnl = e => {
+          try {
+            const msg = JSON.parse(e.data);
+            if (!msg) return;
+            if (msg.path === "/") {
+              Object.keys(dsOnline).forEach(k => delete dsOnline[k]);
+              if (msg.data && typeof msg.data === "object") Object.assign(dsOnline, msg.data);
+            } else if (typeof msg.path === "string" && msg.path.length > 1) {
+              const id = msg.path.slice(1).split("/")[0];
+              if (msg.data === null) delete dsOnline[id];
+              else if (typeof msg.data === "number") dsOnline[id] = msg.data;
+            }
+            apDungOnline(Date.now() + lechGioServer, false);
+          } catch {}
+        };
+        esOnl.addEventListener("put", xuLyOnl);
+        esOnl.addEventListener("patch", e => {
+          try {
+            const msg = JSON.parse(e.data);
+            if (msg && msg.data && typeof msg.data === "object") {
+              for (const [k, v] of Object.entries(msg.data)) {
+                if (v === null) delete dsOnline[k];
+                else if (typeof v === "number") dsOnline[k] = v;
+              }
+              apDungOnline(Date.now() + lechGioServer, false);
+            }
+          } catch {}
+        });
+        const esViews = new EventSource(`${dbUrl}/stats/views.json`);
+        esViews.addEventListener("put", e => {
+          try {
+            const msg = JSON.parse(e.data);
+            if (msg && typeof msg.data === "number") {
+              thongKeTruyCap.total = Math.max(SO_LUOT_KHOI_DAU + msg.data, thongKeTruyCap.online);
+              thongKeTruyCap.trucTuyen = true;
+              capNhatHienThiTruyCap();
+            }
+          } catch {}
+        });
+        nguonSuKien.push(esOnl, esViews);
+      } catch {}
+    };
+
     const roiTrang = () => {
+      dongNguonSuKien();
       try {
         fetch(`${dbUrl}/online/${maPhienTab}.json`, { method: "DELETE", keepalive: true }).catch(() => {});
       } catch {}
     };
 
-    ghiNhanLuotXem();
-    nhipTim();
+    (async () => {
+      await ghiNhanLuotXem();
+      await nhipTim();
+      if (thongKeTruyCap.trucTuyen) batLuongRealtime();
+    })();
     if (boDemOnline) clearInterval(boDemOnline);
-    boDemOnline = setInterval(nhipTim, 20000);
+    boDemOnline = setInterval(nhipTim, 15000);
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden) nhipTim();
     });
