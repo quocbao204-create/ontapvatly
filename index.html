@@ -787,7 +787,8 @@
     .lab-viewport.zoomed .lab-figure { min-width: 820px; max-width: 960px; }
     .lab-controls label[hidden], .lab-time[hidden] { display: none; }
     .lab-head { flex-wrap: wrap; }
-    .lab-head .lab-actions { margin-left: auto; flex-wrap: wrap; }
+    .lab-actions { flex-wrap: wrap; }
+    .lab-head .lab-actions { margin-left: auto; }
     .lab .lab-actions button { padding-inline: 10px; font-size: 13.5px; }
     .lab .lab-actions button[aria-pressed="true"] {
       background: var(--blue-soft);
@@ -1153,6 +1154,10 @@
       background: var(--red);
       border-color: var(--red);
       color: #ffffff;
+    }
+    [data-theme="dark"] .tf-btn.ans-ok,
+    [data-theme="dark"] .tf-btn.ans-bad {
+      color: #0b1424;
     }
     .tf-exp {
       font-size: 14px;
@@ -1527,10 +1532,12 @@
     }
     .review-item {
       border: 1px solid var(--edge);
-      border-radius: 14px;
+      border-radius: 15px;
       padding: 16px 18px;
       background: var(--surface);
       margin-top: 12px;
+      scroll-margin-top: 86px;
+      transition: box-shadow .25s, border-color .25s;
     }
     .review-item.ok {
       border-left: 4px solid var(--green);
@@ -1541,6 +1548,657 @@
       border-left: 4px solid var(--red);
       background: var(--surface);
       color: var(--ink);
+    }
+    .review-item.rev-miss {
+      border-left: 4px solid var(--amber);
+      background: var(--surface);
+      color: var(--ink);
+    }
+    .review-item.focus-flash {
+      box-shadow: 0 0 0 3px var(--blue), var(--shadow-hover);
+    }
+    .review-map-box {
+      border: 1px solid var(--edge);
+      border-radius: 15px;
+      padding: 14px 16px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .review-map-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .review-map-legend {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--sub);
+    }
+    .review-map-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .review-map-legend i {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+    .review-map-nums {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .review-map-btn {
+      min-width: 36px;
+      height: 34px;
+      padding: 0 8px;
+      border-radius: 9px;
+      border: 1px solid var(--edge);
+      background: var(--surface-soft);
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 13.5px;
+      font-variant-numeric: tabular-nums;
+      transition: .14s;
+    }
+    .review-map-btn:hover {
+      transform: translateY(-1px);
+      outline: 2px solid var(--blue);
+      outline-offset: 1px;
+    }
+    .review-map-btn.rev-ok {
+      background: var(--green-bg);
+      color: var(--green);
+      border-color: var(--green-edge);
+    }
+    .review-map-btn.rev-bad {
+      background: var(--red-bg);
+      color: var(--red);
+      border-color: var(--red-edge);
+    }
+    .review-map-btn.rev-miss {
+      background: var(--amber-bg);
+      color: var(--amber);
+      border: 1.5px dashed var(--amber);
+    }
+    .review-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px 12px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .review-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .review-title strong {
+      font-size: 15.5px;
+      color: var(--ink-strong);
+    }
+    .review-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: 12.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .review-status.rev-ok {
+      background: var(--green-bg);
+      color: var(--green);
+    }
+    .review-status.rev-bad {
+      background: var(--red-bg);
+      color: var(--red);
+    }
+    .review-status.rev-miss {
+      background: var(--amber-bg);
+      color: var(--amber);
+    }
+    .review-q {
+      font-size: 15.5px;
+      color: var(--ink-strong);
+      line-height: 1.55;
+    }
+    .review-opts {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 10px;
+      margin-top: 12px;
+    }
+    .review-opts.single-col {
+      grid-template-columns: 1fr;
+    }
+    .review-opt {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--edge);
+      background: var(--surface-soft);
+      color: var(--ink);
+      line-height: 1.45;
+      min-width: 0;
+    }
+    .review-opt.is-dim {
+      opacity: .72;
+    }
+    .review-opt.is-correct {
+      background: var(--green-bg);
+      border-color: var(--green-edge);
+      color: var(--ink);
+      opacity: 1;
+    }
+    .review-opt.is-wrong {
+      background: var(--red-bg);
+      border-color: var(--red-edge);
+      color: var(--ink);
+      opacity: 1;
+    }
+    .review-opt-letter {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 13.5px;
+      font-weight: 800;
+      flex-shrink: 0;
+      background: var(--surface);
+      color: var(--sub);
+      border: 1px solid var(--edge);
+      margin-top: 1px;
+    }
+    .review-opt.is-correct .review-opt-letter {
+      background: var(--green);
+      border-color: var(--green);
+      color: #ffffff;
+    }
+    .review-opt.is-wrong .review-opt-letter {
+      background: var(--red);
+      border-color: var(--red);
+      color: #ffffff;
+    }
+    [data-theme="dark"] .review-opt.is-correct .review-opt-letter,
+    [data-theme="dark"] .review-opt.is-wrong .review-opt-letter {
+      color: #0b1424;
+    }
+    .review-opt-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 10px;
+    }
+    .review-opt-text {
+      min-width: 0;
+      overflow-wrap: anywhere;
+      font-size: 14.5px;
+    }
+    .review-opt-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .review-opt-tag.rev-ok {
+      background: var(--surface);
+      color: var(--green);
+      border: 1px solid var(--green-edge);
+    }
+    .review-opt-tag.rev-bad {
+      background: var(--surface);
+      color: var(--red);
+      border: 1px solid var(--red-edge);
+    }
+    .review-opt-tag.rev-miss {
+      background: var(--amber-bg);
+      color: var(--amber);
+      border: 1px solid var(--amber);
+    }
+    .review-ds-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .review-ds-item {
+      border: 1px solid var(--edge);
+      border-radius: 12px;
+      padding: 10px 13px;
+      background: var(--surface-soft);
+      display: grid;
+      gap: 6px;
+    }
+    .review-ds-item.rev-ok {
+      background: var(--green-bg);
+      border-color: var(--green-edge);
+    }
+    .review-ds-item.rev-bad {
+      background: var(--red-bg);
+      border-color: var(--red-edge);
+    }
+    .review-ds-item.rev-miss {
+      background: var(--amber-bg);
+      border-color: var(--edge);
+    }
+    .review-ds-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px 12px;
+      flex-wrap: wrap;
+    }
+    .review-ds-text {
+      flex: 1;
+      min-width: 200px;
+      font-size: 14.5px;
+      color: var(--ink);
+    }
+    .review-ds-cmp {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .review-ds-exp {
+      font-size: 13.5px;
+      color: var(--sub);
+      padding-top: 6px;
+      border-top: 1px dashed var(--edge);
+    }
+    .review-sa-cmp {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .review-sa-box {
+      padding: 10px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--edge);
+      background: var(--surface-soft);
+      display: grid;
+      gap: 2px;
+    }
+    .review-sa-box small {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--sub);
+    }
+    .review-sa-box strong {
+      font-size: 16px;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
+    .review-sa-box.rev-ok {
+      background: var(--green-bg);
+      border-color: var(--green-edge);
+    }
+    .review-sa-box.rev-ok strong {
+      color: var(--green);
+    }
+    .review-sa-box.rev-bad {
+      background: var(--red-bg);
+      border-color: var(--red-edge);
+    }
+    .review-sa-box.rev-bad strong {
+      color: var(--red);
+    }
+    .review-sa-box.rev-miss {
+      background: var(--amber-bg);
+      border-color: var(--amber);
+    }
+    .review-sa-box.rev-miss strong {
+      color: var(--amber);
+    }
+    .review-exp {
+      margin-top: 12px;
+      padding: 10px 13px;
+      border-radius: 11px;
+      background: var(--note-bg);
+      border: 1px solid var(--edge-soft);
+      font-size: 14px;
+      color: var(--sub);
+      line-height: 1.55;
+    }
+    .review-exp b {
+      color: var(--ink-strong);
+    }
+    .opt-tag {
+      margin-left: auto;
+      padding: 2px 9px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+      background: var(--surface);
+      border: 1px solid currentColor;
+    }
+    .opt > .opt-tag + svg {
+      margin-left: 4px;
+    }
+    .history-btn {
+      padding: 6px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--edge);
+      background: var(--surface-soft);
+      color: var(--blue);
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: .14s;
+    }
+    .history-btn:hover {
+      border-color: var(--blue);
+      background: var(--blue-soft);
+    }
+    .tap-review-wrap {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--edge);
+      text-align: left;
+    }
+    .tap-review-wrap .review-item {
+      padding: 14px 16px;
+    }
+
+    /* Exam draft auto-save banner */
+    .draft-banner {
+      margin-top: 16px;
+      padding: 16px 20px;
+      border-radius: 16px;
+      border: 1.5px solid var(--amber);
+      background: var(--amber-bg);
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .draft-info {
+      flex: 1;
+      min-width: 220px;
+      display: grid;
+      gap: 4px;
+    }
+    .draft-info strong {
+      font-size: 16px;
+      color: var(--ink-strong);
+    }
+    .draft-info small {
+      color: var(--sub);
+    }
+    .draft-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Cross-grade search & load more */
+    .search-more {
+      margin-top: 12px;
+      padding: 12px 16px;
+      border-radius: 13px;
+      border: 1px solid var(--edge);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .cross-grade-list {
+      display: grid;
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .cross-grade-card {
+      border: 1px solid var(--edge);
+      border-radius: 16px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .cross-grade-head {
+      padding: 13px 18px;
+      background: var(--surface-soft);
+      border-bottom: 1px solid var(--edge-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .cross-grade-head .light {
+      padding: 7px 13px;
+      font-size: 13.5px;
+    }
+    .cross-grade-card .list {
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    /* Formula Flashcard Mode */
+    .fc-mode-switch {
+      display: inline-flex;
+      gap: 3px;
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--edge);
+      background: var(--surface-soft);
+    }
+    .fc-mode-switch button {
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--sub);
+      background: transparent;
+      white-space: nowrap;
+      transition: .15s;
+    }
+    .fc-mode-switch button:hover {
+      color: var(--blue);
+    }
+    .fc-mode-switch button[aria-pressed="true"] {
+      background: var(--blue);
+      color: #ffffff;
+    }
+    .fc-wrap {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+    .fc-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .fc-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .fc-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .fc-tools .light {
+      padding: 6px 12px;
+      font-size: 13.5px;
+    }
+    .fc-tools .light[aria-pressed="true"] {
+      background: var(--amber-bg);
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+    .fc-card {
+      border: 1.5px solid var(--edge);
+      border-top: 5px solid var(--ink-c);
+      border-radius: 20px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      padding: 24px 26px;
+      min-height: 310px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      cursor: pointer;
+      transition: border-color .18s, box-shadow .18s, transform .15s;
+    }
+    .fc-card:hover {
+      border-color: var(--blue);
+      box-shadow: var(--shadow-hover);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      @keyframes fcFlipIn {
+        from { opacity: .45; transform: perspective(900px) rotateX(-8deg) scale(.99); }
+        to { opacity: 1; transform: perspective(900px) rotateX(0) scale(1); }
+      }
+      .fc-card.is-flipping {
+        animation: fcFlipIn .26s ease;
+      }
+    }
+    .fc-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .fc-center {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+      padding: 12px 0;
+    }
+    .fc-center h3 {
+      font-size: clamp(20px, 3vw, 27px);
+      color: var(--ink-strong);
+      letter-spacing: -.5px;
+      line-height: 1.3;
+    }
+    .fc-back-body {
+      flex: 1;
+      display: grid;
+      gap: 10px;
+      min-width: 0;
+    }
+    .fc-back-body .math {
+      margin: 4px 0;
+    }
+    .fc-hint {
+      width: 100%;
+      text-align: left;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1px dashed var(--edge);
+      font-size: 14px;
+      color: var(--sub);
+    }
+    .fc-foot-cue {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 12px;
+      border-top: 1px dashed var(--edge);
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .fc-controls {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .fc-btn-ok, .fc-btn-warn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 11px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      transition: .15s;
+    }
+    .fc-btn-ok {
+      background: var(--green-bg);
+      border-color: var(--green-edge);
+      color: var(--green);
+    }
+    .fc-btn-ok:hover {
+      background: var(--green);
+      color: #ffffff;
+    }
+    [data-theme="dark"] .fc-btn-ok:hover {
+      color: #0b1424;
+    }
+    .fc-btn-warn {
+      background: var(--amber-bg);
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+    .fc-btn-warn:hover {
+      background: var(--amber);
+      color: #ffffff;
+    }
+    [data-theme="dark"] .fc-btn-warn:hover {
+      color: #0b1424;
+    }
+    .fc-done {
+      text-align: center;
+      padding: 28px 20px;
+    }
+    .fc-done strong.fc-score {
+      display: block;
+      font-size: 38px;
+      color: var(--green);
+      margin: 8px 0 4px;
+      font-variant-numeric: tabular-nums;
     }
 
     /* Tools & Progress page */
@@ -2212,6 +2870,12 @@
       .dash-medals { grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
       .dash-kpis-4 { grid-template-columns: 1fr 1fr; }
       .dash-matrix-row { grid-template-columns: 1fr; gap: 6px; }
+      .review-opts, .review-sa-cmp { grid-template-columns: 1fr; }
+      .review-item { padding: 14px; }
+      .opt-tag { font-size: 11px; padding: 1px 7px; }
+      .fc-card { padding: 18px 15px; min-height: 260px; }
+      .fc-controls { gap: 8px; }
+      .fc-controls button { padding: 9px 12px; font-size: 14px; }
       .kbd-hint { display: none; }
     }
     @media (max-width: 540px) {
@@ -2251,10 +2915,15 @@
         background: #ffffff !important;
         border-radius: 6px !important;
       }
-      .list .row {
+      .list .row, .review-item {
         break-inside: avoid;
         page-break-inside: avoid;
+      }
+      .list .row {
         padding: 8px 12px !important;
+      }
+      .review-map-box, .history-btn {
+        display: none !important;
       }
       .square {
         display: none !important;
@@ -16013,6 +16682,8 @@ const nganHangTraLoiNgan12 = [
     dsCau = [];
     tamDS = {};
     lamLai = null;
+    fcState.chiChuaNho = false;
+    fcState.chuong = -1;
     napLop(n);
     try { localStorage.setItem("vatli.lop",String(n)); } catch { choPhepLuu = false; }
     dieuHuong();
@@ -16110,7 +16781,7 @@ const nganHangTraLoiNgan12 = [
         <p>Lý thuyết chuẩn GDPT 2018, 24 thí nghiệm ảo tương tác và ngân hàng luyện thi cấu trúc 2025.</p>
         <label class="search-box">
           ${icon("search")}
-          <input type="search" id="searchInput" aria-label="Tìm kiếm" placeholder="Tìm tên bài, công thức hoặc câu hỏi lớp ${lop}…"
+          <input type="search" id="searchInput" aria-label="Tìm kiếm" placeholder="Tìm bài học, công thức hoặc câu hỏi (hỗ trợ cả 3 lớp)…"
                  oninput="timKiem(this.value)">
         </label>
       </section>
@@ -16122,54 +16793,190 @@ const nganHangTraLoiNgan12 = [
     return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
       .replaceAll("đ", "d").replaceAll("y", "i");
   }
+  function donGianTex(s) {
+    return String(s)
+      .replace(/\\(?:vec|text|mathrm|overline)\{([^{}]*)\}/g, "$1")
+      .replace(/\\(?:quad|qquad|left|right|,|;|!)/g, " ")
+      .replace(/\\(?:times|cdot)/g, " ")
+      .replace(/[{}$]/g, "");
+  }
   const tuDongNghia = [
     ["culong", "coulomb"], ["cu long", "coulomb"], ["fara", "farad"],
-    ["giun", "joule"], ["jun", "joule"], ["von", "volt"], ["ampe", "ampere"], ["hec", "hz"]
+    ["giun", "joule"], ["jun", "joule"], ["von", "volt"], ["ampe", "ampere"], ["hec", "hz"],
+    ["om", "ohm"], ["niuton", "newton"], ["niu ton", "newton"], ["oat", "watt"],
+    ["paxcan", "pascal"], ["kenvin", "kelvin"], ["tenla", "tesla"], ["vebe", "weber"],
+    ["i ang", "young"], ["i-ang", "young"], ["boilo", "boyle"], ["saclo", "charles"], ["lenxo", "lenz"]
   ];
   function khopTimKiem(nguon, tuGoc) {
     const g = chuanHoa(nguon);
     const gNen = g.replace(/\s+/g, "");
     const dsTu = [tuGoc];
     for (const [alias, chuan] of tuDongNghia) {
-      if (tuGoc.includes(alias)) dsTu.push(tuGoc.replaceAll(alias, chuan));
+      const re = new RegExp(`(^|\\s)${alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?=\\s|$)`, "g");
+      if (re.test(tuGoc)) dsTu.push(tuGoc.replace(re, `$1${chuanHoa(chuan)}`));
     }
-    return dsTu.some(t => g.includes(t) || gNen.includes(t.replace(/\s+/g, "")));
+    return dsTu.some(t => g.includes(t) || (/[=\s+\-*/^]/.test(t) && gNen.includes(t.replace(/\s+/g, ""))));
   }
 
-  function timKiem(tuKhoa) {
-    const tu = chuanHoa(tuKhoa.trim());
+  let tuKhoaTim = "", gioiHanCauTim = 12;
+
+  function timTrongLop(n, tu) {
+    const ct = chuongTrinh[n];
+    const dsBai = [];
+    ct.baiHoc.forEach((b, i) => {
+      const noiDung = [
+        b.ten, ct.nganHang[b.chuong - 1].ten, b.tuKhoa || "",
+        ...b.congThuc, ...b.congThuc.map(donGianTex),
+        donGianTex(b.lyThuyet), ...(b.chuThich || []).map(donGianTex)
+      ];
+      if (khopTimKiem(noiDung.join(" "), tu)) dsBai.push({ b, i });
+    });
+    const dsCH = [];
+    ct.nganHang.forEach((ch, ci) => ch.nhom.forEach((g, mi) => g.forEach((q, qi) => {
+      if (khopTimKiem([donGianTex(q.cauHoi), donGianTex(q.loiGiai), ...q.luaChon.map(donGianTex)].join(" "), tu)) {
+        dsCH.push({
+          loai: "mcq", ch: ci, muc: mi, idx: qi, ma: q.ma, text: q.cauHoi,
+          nhan: `Phần I · Chương ${ci + 1} · ${mucDo[mi]}`,
+          href: `#tap/mcq/${ci + 1}/${mi + 1}/${qi}`
+        });
+      }
+    })));
+    ct.nganHangDungSai.forEach((q, qi) => {
+      if (khopTimKiem([donGianTex(q.deBai), ...q.y.map(x => donGianTex(x.noiDung))].join(" "), tu)) {
+        dsCH.push({
+          loai: "ds", ch: q.chuong - 1, idx: qi, ma: q.ma, text: q.deBai,
+          nhan: `Phần II (Đúng/Sai) · Chương ${q.chuong}`,
+          href: `#tap/ds/${q.chuong}/1/${q.ma}`
+        });
+      }
+    });
+    ct.nganHangTraLoiNgan.forEach((q, qi) => {
+      if (khopTimKiem([donGianTex(q.cauHoi), donGianTex(q.loiGiai)].join(" "), tu)) {
+        dsCH.push({
+          loai: "tln", ch: q.chuong - 1, idx: qi, ma: q.ma, text: q.cauHoi,
+          nhan: `Phần III (Trả lời ngắn) · Chương ${q.chuong}`,
+          href: `#tap/tln/${q.chuong}/1/${q.ma}`
+        });
+      }
+    });
+    return { lop: n, dsBai, dsCH };
+  }
+
+  function moRongTimKiem(them) {
+    gioiHanCauTim += them;
+    timKiem(tuKhoaTim, true);
+  }
+
+  function chuyenLopTim(n) {
+    if (!cacLop.includes(n)) return;
+    const tuLuu = tuKhoaTim;
+    if (n !== lop) {
+      if (!roiPhienThi()) return;
+      dongThiNghiem();
+      baiDangDoc = null; dsCau = []; tamDS = {}; lamLai = null;
+      fcState.chuong = -1; fcState.ds = []; fcState.xong = false;
+      napLop(n);
+      try { localStorage.setItem("vatli.lop", String(n)); } catch { choPhepLuu = false; }
+    }
+    history.replaceState(history.state, "", "#");
+    dieuHuong();
+    const inp = $("#searchInput");
+    if (inp) inp.value = tuLuu;
+    timKiem(tuLuu);
+  }
+
+  function moKetQuaLopKhac(n, hash) {
+    if (!cacLop.includes(n)) return;
+    if (n !== lop) {
+      if (!roiPhienThi()) return;
+      dongThiNghiem();
+      baiDangDoc = null; dsCau = []; tamDS = {}; lamLai = null;
+      fcState.chuong = -1; fcState.ds = []; fcState.xong = false;
+      napLop(n);
+      try { localStorage.setItem("vatli.lop", String(n)); } catch { choPhepLuu = false; }
+    }
+    if (location.hash === hash) dieuHuong();
+    else location.hash = hash;
+  }
+
+  function timKiem(tuKhoa, giuGioiHan = false) {
+    if (!giuGioiHan) {
+      tuKhoaTim = String(tuKhoa || "");
+      gioiHanCauTim = 12;
+    }
+    const tu = chuanHoa(String(tuKhoa || "").trim());
     const ketQua = $("#results");
     if (!ketQua) return;
     if (tu) {
-      const dsBai = baiHoc.filter(b => {
-        const noiDung = [b.ten, nganHang[b.chuong - 1].ten, b.tuKhoa || "", ...b.congThuc, b.lyThuyet.replaceAll("$", ""), ...(b.chuThich || [])];
-        return khopTimKiem(noiDung.join(" "), tu);
-      });
-      const dsCH = [];
-      nganHang.forEach((ch, ci) => ch.nhom.forEach((g, mi) => g.forEach((q, qi) => {
-        if (khopTimKiem([q.cauHoi, q.loiGiai, ...q.luaChon].join(" "), tu)) {
-          dsCH.push({ loai: "mcq", ch: ci, muc: mi, idx: qi, ma: q.ma, text: q.cauHoi, nhan: `Phần I · Chương ${ci + 1} · ${mucDo[mi]}` });
-        }
-      })));
-      nganHangDungSai.forEach((q, qi) => {
-        if (khopTimKiem([q.deBai, ...q.y.map(x => x.noiDung)].join(" "), tu)) {
-          dsCH.push({ loai: "ds", ch: q.chuong - 1, idx: qi, ma: q.ma, text: q.deBai, nhan: `Phần II (Đúng/Sai) · Chương ${q.chuong}` });
-        }
-      });
-      nganHangTraLoiNgan.forEach((q, qi) => {
-        if (khopTimKiem([q.cauHoi, q.loiGiai].join(" "), tu)) {
-          dsCH.push({ loai: "tln", ch: q.chuong - 1, idx: qi, ma: q.ma, text: q.cauHoi, nhan: `Phần III (Trả lời ngắn) · Chương ${q.chuong}` });
-        }
-      });
+      const hienTai = timTrongLop(lop, tu);
+      const dsBai = hienTai.dsBai.map(x => x.b);
+      const dsCH = hienTai.dsCH;
+      const soHien = Math.min(gioiHanCauTim, dsCH.length);
+      const conLaiCH = dsCH.length - soHien;
       const chHtml = dsCH.length ? `
-        <div class="bar"><h2>Câu hỏi liên quan (${dsCH.length})</h2></div>
-        <div class="list">${dsCH.slice(0, 12).map(q => {
-          const href = q.loai === "mcq" ? `#tap/mcq/${q.ch + 1}/${q.muc + 1}/${q.idx}`
-            : q.loai === "ds" ? `#tap/ds/${q.ch + 1}/1/${q.ma}`
-            : `#tap/tln/${q.ch + 1}/1/${q.ma}`;
-          return `<div class="row c${q.ch}"><span class="square">${icon("quiz")}</span><a href="${href}">${vanBanToan(q.text)}<small>${q.nhan}</small></a></div>`;
+        <div class="bar"><h2>Câu hỏi liên quan Lớp ${lop} (${dsCH.length})</h2></div>
+        <div class="list">${dsCH.slice(0, soHien).map(q =>
+          `<div class="row c${q.ch}"><span class="square">${icon("quiz")}</span><a href="${q.href}">${vanBanToan(q.text)}<small>${q.nhan}</small></a></div>`
+        ).join("")}</div>
+        ${conLaiCH > 0 ? `
+          <div class="search-more">
+            <small>Đang hiển thị ${soHien}/${dsCH.length} câu hỏi</small>
+            <div class="nut-on-tap">
+              <button type="button" class="light" onclick="moRongTimKiem(20)">Xem thêm (+${Math.min(20, conLaiCH)} câu)</button>
+              ${conLaiCH > 20 ? `<button type="button" class="link" onclick="moRongTimKiem(${conLaiCH})">Xem tất cả (${dsCH.length})</button>` : ""}
+            </div>
+          </div>` : ""}` : "";
+
+      const lopKhac = cacLop.filter(n => n !== lop).map(n => timTrongLop(n, tu))
+        .filter(x => x.dsBai.length || x.dsCH.length);
+      const tongKhac = lopKhac.reduce((s, x) => s + x.dsBai.length + x.dsCH.length, 0);
+      const khacHtml = lopKhac.length ? `
+        <div class="bar">
+          <h2>Kết quả ở các lớp khác (${tongKhac})</h2>
+          <small>Nhấn để chuyển lớp và mở trực tiếp</small>
+        </div>
+        <div class="cross-grade-list">${lopKhac.map(k => {
+          const ctK = chuongTrinh[k.lop];
+          const baiRows = k.dsBai.slice(0, 3).map(({ b, i }) => `
+            <div class="row c${b.chuong - 1}">
+              <span class="square">${icon("book")}</span>
+              <a href="#doc/${i}" onclick="event.preventDefault(); moKetQuaLopKhac(${k.lop}, '#doc/${i}')">
+                ${chuoi(b.ten)}
+                <small>Lớp ${k.lop} · Chương ${b.chuong}: ${chuoi(ctK.nganHang[b.chuong - 1].ten)}</small>
+              </a>
+            </div>`).join("");
+          const chRows = k.dsCH.slice(0, Math.max(2, 4 - k.dsBai.slice(0, 3).length)).map(q => `
+            <div class="row c${q.ch}">
+              <span class="square">${icon("quiz")}</span>
+              <a href="${q.href}" onclick="event.preventDefault(); moKetQuaLopKhac(${k.lop}, '${q.href}')">
+                ${vanBanToan(q.text)}
+                <small>Lớp ${k.lop} · ${q.nhan}</small>
+              </a>
+            </div>`).join("");
+          return `
+            <div class="cross-grade-card">
+              <div class="cross-grade-head">
+                <div>
+                  <strong>Vật lý ${k.lop}</strong>
+                  <small style="margin-left:8px">${k.dsBai.length} bài học · ${k.dsCH.length} câu hỏi</small>
+                </div>
+                <button type="button" class="light" onclick="chuyenLopTim(${k.lop})">Chuyển sang Lớp ${k.lop} &amp; xem đủ →</button>
+              </div>
+              <div class="list">${baiRows}${chRows}</div>
+            </div>`;
         }).join("")}</div>` : "";
-      ketQua.innerHTML = `<div class="bar"><h2>Bài học phù hợp (${dsBai.length})</h2></div>${danhSach(dsBai)}${chHtml}`;
+
+      if (!dsBai.length && !dsCH.length && lopKhac.length) {
+        ketQua.innerHTML = `
+          <div class="bar"><h2>Không có kết quả ở Lớp ${lop}</h2><small>Đã tự động tìm thấy kết quả ở lớp khác bên dưới</small></div>
+          ${khacHtml}`;
+      } else {
+        ketQua.innerHTML = `
+          <div class="bar"><h2>Bài học phù hợp Lớp ${lop} (${dsBai.length})</h2></div>
+          ${danhSach(dsBai)}
+          ${chHtml}
+          ${khacHtml}`;
+      }
       return;
     }
     const conLai = baiHoc.filter(b => !daHoc.has(b.ma));
@@ -16190,7 +16997,7 @@ const nganHangTraLoiNgan12 = [
         </div>
       </div>
       <div class="quick-bar">
-        <a class="quick-card c0" href="#congthuc"><span class="square">${icon("formula")}</span><div><strong>Tờ tóm tắt công thức</strong><small>Đầy đủ 24 bài · Hỗ trợ in A4</small></div></a>
+        <a class="quick-card c0" href="#congthuc"><span class="square">${icon("formula")}</span><div><strong>Tờ tóm tắt công thức</strong><small>Đầy đủ 24 bài · Flashcard &amp; in A4</small></div></a>
         <a class="quick-card c1" href="#tienich"><span class="square">${icon("tools")}</span><div><strong>Hằng số & Đổi đơn vị</strong><small>Tra cứu nhanh k, e, c, g, kWh…</small></div></a>
         <a class="quick-card c2" href="#tienich/tiendo"><span class="square">${icon("quiz")}</span><div><strong>Tiến độ học tập</strong><small>Biểu đồ điểm số · Tổng quan 3 lớp</small></div></a>
       </div>
@@ -16199,6 +17006,245 @@ const nganHangTraLoiNgan12 = [
         <a class="link" href="#bai">Xem tất cả (${baiHoc.length} bài)</a>
       </div>
       ${danhSach((conLai.length ? conLai : baiHoc).slice(0, 4))}`;
+  }
+
+  // Chế độ Flashcard (thẻ lật ôn công thức)
+  const khoaFlashcard = n => `vatli${n}.flashcard.v1`;
+  let cheDoCongThuc = "list";
+  let fcState = { chuong: -1, ds: [], viTri: 0, lat: false, goiY: false, chiChuaNho: false, xong: false, animation: false };
+  const fcLuu = {};
+
+  function layTrangThaiFC(n = lop) {
+    if (!fcLuu[n]) {
+      let thuoc = [], on = [];
+      try {
+        const d = JSON.parse(localStorage.getItem(khoaFlashcard(n)) || "{}");
+        if (Array.isArray(d.thuoc)) thuoc = d.thuoc;
+        if (Array.isArray(d.on)) on = d.on;
+      } catch {}
+      fcLuu[n] = { thuoc: new Set(thuoc), on: new Set(on) };
+    }
+    return fcLuu[n];
+  }
+
+  function luuTrangThaiFC(n = lop) {
+    const st = layTrangThaiFC(n);
+    try {
+      localStorage.setItem(khoaFlashcard(n), JSON.stringify({ thuoc: [...st.thuoc], on: [...st.on] }));
+    } catch {}
+  }
+
+  function xoaTrangThaiFC(n = lop) {
+    fcLuu[n] = { thuoc: new Set(), on: new Set() };
+    try { localStorage.removeItem(khoaFlashcard(n)); } catch {}
+  }
+
+  function chuanBiBoTheFC(ds, so, batBuocTaoMoi = false) {
+    const st = layTrangThaiFC(lop);
+    const khacBo = batBuocTaoMoi || fcState.chuong !== so || fcState.lop !== lop;
+    if (khacBo) {
+      const nguon = fcState.chiChuaNho ? ds.filter(b => st.on.has(b.ma) || !st.thuoc.has(b.ma)) : ds;
+      fcState = {
+        lop, chuong: so, ds: nguon.map(b => b.ma), viTri: 0,
+        lat: false, goiY: false, chiChuaNho: fcState.chiChuaNho, xong: false, animation: false
+      };
+    }
+    if (!fcState.ds.length) fcState.xong = true;
+    else if (fcState.viTri >= fcState.ds.length) fcState.viTri = 0;
+  }
+
+  function doiCheDoCongThuc(cheDo) {
+    cheDoCongThuc = cheDo === "flashcard" ? "flashcard" : "list";
+    const [, p1] = location.hash.slice(1).split("/");
+    hienThuMuc("congthuc", Number(p1) || 0);
+  }
+
+  function latFlashcard() {
+    if (fcState.xong || !fcState.ds.length) return;
+    fcState.lat = !fcState.lat;
+    fcState.animation = true;
+    const [, p1] = location.hash.slice(1).split("/");
+    hienThuMuc("congthuc", Number(p1) || 0);
+  }
+
+  function batTatGoiYFC() {
+    fcState.goiY = !fcState.goiY;
+    fcState.animation = false;
+    const [, p1] = location.hash.slice(1).split("/");
+    hienThuMuc("congthuc", Number(p1) || 0);
+  }
+
+  function chuyenFlashcard(buoc) {
+    if (!fcState.ds.length) return;
+    if (fcState.xong) {
+      if (buoc < 0) { fcState.xong = false; fcState.viTri = fcState.ds.length - 1; fcState.lat = false; fcState.goiY = false; }
+    } else {
+      const tiep = fcState.viTri + buoc;
+      if (tiep < 0) return;
+      if (tiep >= fcState.ds.length) fcState.xong = true;
+      else { fcState.viTri = tiep; fcState.lat = false; fcState.goiY = false; fcState.animation = false; }
+    }
+    const [, p1] = location.hash.slice(1).split("/");
+    hienThuMuc("congthuc", Number(p1) || 0);
+  }
+
+  function danhGiaFlashcard(loai) {
+    if (fcState.xong || !fcState.ds.length) return;
+    const ma = fcState.ds[fcState.viTri];
+    const st = layTrangThaiFC(lop);
+    if (loai === "thuoc") { st.thuoc.add(ma); st.on.delete(ma); }
+    else { st.on.add(ma); st.thuoc.delete(ma); }
+    luuTrangThaiFC(lop);
+    chuyenFlashcard(1);
+  }
+
+  function tronFlashcard(resetTatCa = false) {
+    const [, p1] = location.hash.slice(1).split("/");
+    const so = Number(p1) || 0;
+    const ch = nganHang[so - 1];
+    const ds = baiHoc.filter(b => !ch || b.chuong === so);
+    if (resetTatCa) fcState.chiChuaNho = false;
+    chuanBiBoTheFC(ds, so, true);
+    fcState.ds = xaoMang(fcState.ds);
+    fcState.viTri = 0; fcState.lat = false; fcState.goiY = false; fcState.xong = false; fcState.animation = false;
+    hienThuMuc("congthuc", so);
+  }
+
+  function locChuaNhoFC(batBuocBat = null) {
+    fcState.chiChuaNho = batBuocBat === null ? !fcState.chiChuaNho : Boolean(batBuocBat);
+    const [, p1] = location.hash.slice(1).split("/");
+    const so = Number(p1) || 0;
+    const ch = nganHang[so - 1];
+    const ds = baiHoc.filter(b => !ch || b.chuong === so);
+    chuanBiBoTheFC(ds, so, true);
+    hienThuMuc("congthuc", so);
+  }
+
+  function datLaiFlashcard() {
+    const [, p1] = location.hash.slice(1).split("/");
+    const so = Number(p1) || 0;
+    const ch = nganHang[so - 1];
+    const ds = baiHoc.filter(b => !ch || b.chuong === so);
+    const st = layTrangThaiFC(lop);
+    ds.forEach(b => { st.thuoc.delete(b.ma); st.on.delete(b.ma); });
+    luuTrangThaiFC(lop);
+    fcState.chiChuaNho = false;
+    chuanBiBoTheFC(ds, so, true);
+    hienThuMuc("congthuc", so);
+  }
+
+  function hienFlashcardCongThuc(ds, so) {
+    chuanBiBoTheFC(ds, so, false);
+    const st = layTrangThaiFC(lop);
+    const soThuoc = ds.filter(b => st.thuoc.has(b.ma)).length;
+    const soCanOn = ds.filter(b => st.on.has(b.ma)).length;
+    const soChuaThuoc = ds.length - soThuoc;
+    const pctThuoc = ds.length ? (100 * soThuoc / ds.length).toFixed(1) : 0;
+    const pctOn = ds.length ? (100 * soCanOn / ds.length).toFixed(1) : 0;
+
+    const barHtml = `
+      <div class="fc-bar">
+        <div class="fc-meta">
+          <span class="badge hot">${fcState.xong ? `Tổng kết · ${ds.length} bài` : `Thẻ ${fcState.viTri + 1} / ${fcState.ds.length}`}</span>
+          <span class="badge ok">Đã thuộc: ${soThuoc}/${ds.length}</span>
+          ${soCanOn ? `<span class="badge warn">Cần ôn: ${soCanOn}</span>` : ""}
+        </div>
+        <div class="fc-tools">
+          <button type="button" class="light" onclick="tronFlashcard(false)">Trộn thẻ</button>
+          ${soChuaThuoc > 0 && soThuoc > 0 ? `<button type="button" class="light" aria-pressed="${fcState.chiChuaNho}" onclick="locChuaNhoFC()">Chỉ thẻ chưa thuộc (${soChuaThuoc})</button>` : ""}
+          ${soThuoc + soCanOn > 0 ? `<button type="button" class="light" onclick="datLaiFlashcard()">Đặt lại</button>` : ""}
+        </div>
+      </div>
+      <div class="track" style="margin-top:0">
+        <i style="width:${pctThuoc}%"></i>
+        <i style="width:${pctOn}%;background:var(--amber)"></i>
+      </div>`;
+
+    if (fcState.xong || !fcState.ds.length) {
+      return `
+        <div class="fc-wrap">
+          ${barHtml}
+          <div class="box fc-done">
+            <h3>${soThuoc === ds.length ? "Xuất sắc! Bạn đã thuộc toàn bộ công thức!" : "Hoàn thành lượt ôn Flashcard"}</h3>
+            <strong class="fc-score">${soThuoc}/${ds.length}</strong>
+            <p class="muted">Đã thuộc ${soThuoc} bài · Cần ôn thêm ${soCanOn} bài · Chưa đánh giá ${Math.max(0, ds.length - soThuoc - soCanOn)} bài</p>
+            <div class="actions" style="justify-content:center">
+              ${soChuaThuoc > 0 ? `<button type="button" class="btn" onclick="locChuaNhoFC(true)">Ôn ngay ${soChuaThuoc} thẻ chưa thuộc</button>` : ""}
+              <button type="button" class="${soChuaThuoc > 0 ? "light" : "btn"}" onclick="tronFlashcard(true)">Trộn &amp; ôn lại toàn bộ</button>
+              <button type="button" class="light" onclick="doiCheDoCongThuc('list')">Về danh sách công thức</button>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    const ma = fcState.ds[fcState.viTri];
+    const b = baiHoc.find(x => x.ma === ma) || ds[0];
+    const baiIdx = baiHoc.indexOf(b);
+    const c = b.chuong - 1;
+    const daThuoc = st.thuoc.has(b.ma);
+    const canOn = st.on.has(b.ma);
+    const nhanTrangThai = daThuoc
+      ? '<span class="badge ok">✓ Đã thuộc</span>'
+      : canOn
+      ? '<span class="badge warn">↻ Cần ôn thêm</span>'
+      : '<span class="badge">Chưa đánh giá</span>';
+    const flipCls = fcState.animation ? "is-flipping" : "";
+    fcState.animation = false;
+
+    const cardHtml = !fcState.lat ? `
+      <div class="fc-card c${c} ${flipCls}" role="button" tabindex="0" aria-label="Nhấn để lật xem công thức" onclick="latFlashcard()">
+        <div class="fc-top">
+          <span class="term-tag">Chương ${b.chuong} · ${chuoi(nganHang[c].ten)}</span>
+          ${nhanTrangThai}
+        </div>
+        <div class="fc-center">
+          <small class="muted">MẶT TRƯỚC · TỰ NHẨM CÔNG THỨC</small>
+          <h3>${chuoi(b.ten)}</h3>
+          <p class="muted" style="max-width:46ch">Hãy tự nhớ lại các biểu thức và ý nghĩa đại lượng của bài này trước khi lật xem đáp án.</p>
+          ${b.chuThich && b.chuThich.length ? `
+            <button type="button" class="light" style="padding:6px 13px;font-size:13.5px"
+                    onclick="event.stopPropagation(); batTatGoiYFC()">
+              ${fcState.goiY ? "Ẩn gợi ý đại lượng" : "Xem gợi ý đại lượng"}
+            </button>
+            ${fcState.goiY ? `<div class="fc-hint" onclick="event.stopPropagation()">${hienChuThichCongThuc(b.chuThich)}</div>` : ""}` : ""}
+        </div>
+        <div class="fc-foot-cue">
+          <span>Nhấn vào thẻ để lật xem công thức</span>
+          <span class="kbd-hint"><kbd>Space</kbd> Lật · <kbd>←</kbd><kbd>→</kbd> Chuyển thẻ · <kbd>1</kbd> Cần ôn · <kbd>2</kbd> Đã thuộc</span>
+        </div>
+      </div>` : `
+      <div class="fc-card c${c} ${flipCls}" role="button" tabindex="0" aria-label="Nhấn để úp lại thẻ" onclick="latFlashcard()">
+        <div class="fc-top">
+          <span class="term-tag">Chương ${b.chuong} · ${chuoi(nganHang[c].ten)}</span>
+          <div class="nut-on-tap">
+            ${nhanTrangThai}
+            <a class="link" style="font-size:13.5px" href="#doc/${baiIdx}" onclick="event.stopPropagation()">Mở bài học →</a>
+          </div>
+        </div>
+        <div class="fc-back-body">
+          <strong style="font-size:17px;color:var(--ink-strong)">${chuoi(b.ten)}</strong>
+          <div class="math">${hienCongThuc(b.congThuc)}</div>
+          ${b.chuThich && b.chuThich.length ? hienChuThichCongThuc(b.chuThich) : ""}
+          ${b.luuY ? `<div class="note-warn" style="margin:4px 0 0;font-size:14px"><b>Lưu ý:</b> ${vanBanToan(b.luuY)}</div>` : ""}
+        </div>
+        <div class="fc-foot-cue">
+          <span>Nhấn vào thẻ để úp lại · Đánh giá mức độ nhớ bên dưới</span>
+          <span class="kbd-hint"><kbd>1</kbd> Cần ôn · <kbd>2</kbd> Đã thuộc</span>
+        </div>
+      </div>`;
+
+    return `
+      <div class="fc-wrap">
+        ${barHtml}
+        ${cardHtml}
+        <div class="fc-controls">
+          <button type="button" class="light" ${fcState.viTri === 0 ? "disabled" : ""} onclick="chuyenFlashcard(-1)">← Thẻ trước</button>
+          <button type="button" class="btn" onclick="latFlashcard()">${fcState.lat ? "Úp thẻ lại" : "Lật xem đáp án"}</button>
+          <button type="button" class="fc-btn-warn" onclick="danhGiaFlashcard('on')">↻ Cần ôn lại</button>
+          <button type="button" class="fc-btn-ok" onclick="danhGiaFlashcard('thuoc')">✓ Đã thuộc</button>
+          <button type="button" class="light" onclick="chuyenFlashcard(1)">${fcState.viTri + 1 >= fcState.ds.length ? "Tổng kết →" : "Thẻ sau →"}</button>
+        </div>
+      </div>`;
   }
 
   function hienThuMuc(trang, so) {
@@ -16215,17 +17261,23 @@ const nganHangTraLoiNgan12 = [
           ${hangSoVatLi.map(h => `<tr><td>${chuoi(h.ten)}</td><td>$${h.kyHieu}$</td><td>$${h.giaTri}$</td></tr>`).join("")}
         </tbody></table></div>
       </div>` : "";
+    const cheDoFC = ct && cheDoCongThuc === "flashcard";
     main.innerHTML = `
       <div class="bar">
         <h2>${ct ? "Công thức" : "Lý thuyết"} Vật lý ${lop}</h2>
         <div class="nut-on-tap no-print">
-          ${ct ? `<button class="light" onclick="window.print()">${icon("print")}In bảng công thức</button>` : ""}
+          ${ct ? `
+            <div class="fc-mode-switch" role="group" aria-label="Chế độ xem công thức">
+              <button type="button" aria-pressed="${!cheDoFC}" onclick="doiCheDoCongThuc('list')">Danh sách</button>
+              <button type="button" aria-pressed="${cheDoFC}" onclick="doiCheDoCongThuc('flashcard')">Flashcard</button>
+            </div>` : ""}
+          ${ct && !cheDoFC ? `<button class="light" onclick="window.print()">${icon("print")}In bảng công thức</button>` : ""}
           ${ch ? `<a class="btn" href="#tap/mcq/${so}/1">Trắc nghiệm chương ${so} · ${ch.nhom.flat().length} câu</a>` : ""}
         </div>
       </div>
       <div class="filter-tabs no-print">${boLoc}</div>
-      ${danhSach(ds, ct)}
-      ${vanBanToanHTML(bangHangSoIn)}`;
+      ${cheDoFC ? hienFlashcardCongThuc(ds, so) : danhSach(ds, ct)}
+      ${cheDoFC ? "" : vanBanToanHTML(bangHangSoIn)}`;
   }
 
   function hienDaLuu() {
@@ -17653,8 +18705,14 @@ const nganHangTraLoiNgan12 = [
     const dung = b.dapAn === chuCai[n];
     document.querySelectorAll(".choice").forEach((nut, k) => {
       nut.disabled = true;
-      if (chuCai[k] === b.dapAn) nut.classList.add("right");
-      else if (k === n) nut.classList.add("wrong");
+      if (chuCai[k] === b.dapAn) {
+        nut.classList.add("right");
+        const tag = k === n ? "✓ Bạn chọn · Đáp án đúng" : "✓ Đáp án đúng";
+        nut.insertAdjacentHTML("beforeend", ` <span class="review-opt-tag rev-ok" style="margin-left:8px">${tag}</span>`);
+      } else if (k === n) {
+        nut.classList.add("wrong");
+        nut.insertAdjacentHTML("beforeend", ` <span class="review-opt-tag rev-bad" style="margin-left:8px">✕ Bạn chọn</span>`);
+      }
     });
     if (dung) {
       daHoc.add(b.ma);
@@ -17663,7 +18721,7 @@ const nganHangTraLoiNgan12 = [
     const phanHoi = $("#feedback");
     phanHoi.innerHTML = `
       <div class="note">
-        <strong class="${dung ? "" : "no"}">${dung ? "Chính xác! Đã đánh dấu hoàn thành bài học." : "Chưa chính xác. Đáp án đúng là " + b.dapAn + "."}</strong>
+        <strong class="${dung ? "" : "no"}">${dung ? "Chính xác! Đã đánh dấu hoàn thành bài học." : "Chưa chính xác (bạn chọn " + chuCai[n] + "). Đáp án đúng là " + b.dapAn + "."}</strong>
         <p>${vanBanToan(b.loiGiai)}</p>
         <div style="margin-top:10px">
           <button class="link" onclick="moBaiHoc(${baiDangDoc})">Làm lại câu này</button>
@@ -17673,8 +18731,13 @@ const nganHangTraLoiNgan12 = [
   }
 
   // 10. Ngân hàng câu hỏi 3 dạng chuẩn 2025 (Phần I: MCQ, Phần II: Đúng/Sai, Phần III: Trả lời ngắn)
-  let dangTap = "mcq", chuong = 0, muc = 0, dsCau = [], soCau = 0, lamLai = null;
+  let dangTap = "mcq", chuong = 0, muc = 0, dsCau = [], soCau = 0, lamLai = null, locXemTap = "all";
   let tamDS = {}; // Lựa chọn tạm cho 4 ý Đúng/Sai trước khi bấm Chấm điểm
+
+  function locKetQuaTap(loai) {
+    locXemTap = loai;
+    hienTracNghiem();
+  }
 
   function moNganHang(dang, c, m, dich) {
     dongThiNghiem();
@@ -17683,6 +18746,7 @@ const nganHangTraLoiNgan12 = [
     chuong = nganHang[c - 1] ? c - 1 : 0;
     muc = mucDo[m - 1] ? m - 1 : 0;
     lamLai = null;
+    locXemTap = "all";
     tamDS = {};
     if (dangTap === "mcq") dsCau = nganHang[chuong].nhom[muc];
     else if (dangTap === "ds") dsCau = nganHangDungSai.filter(q => q.chuong === chuong + 1);
@@ -17883,6 +18947,38 @@ const nganHangTraLoiNgan12 = [
       } else if (chuong + 1 < nganHang.length) {
         tiep = '<button class="btn" onclick="doiNhom(chuong+1,0)">Chương tiếp theo</button>';
       }
+      const dsDaLam = dsCau.map((b, idx) => {
+        const tt = trangThaiTap(b);
+        if (!tt) return null;
+        const tl = dangTap === "mcq" ? traLoi[b.ma] : dangTap === "ds" ? traLoiDS[b.ma] : traLoiTLN[b.ma];
+        const soY = dangTap === "ds" ? b.y.filter((it, k) => tl[k] === it.dapAn).length : 0;
+        const ct = dangTap === "ds"
+          ? { ok: soY === 4, soY, diem: diemDungSai(soY), toiDa: 1 }
+          : { ok: tt === "ok", diem: 0, toiDa: 0 };
+        return { q: { ...b, loai: dangTap }, idx, tl, ct };
+      }).filter(Boolean);
+      const dsLoc = dsDaLam.filter(x =>
+        locXemTap === "all" ? true : locXemTap === "wrong" ? !x.ct.ok : x.ct.ok
+      );
+      const reviewTapHtml = dsDaLam.length ? `
+        <div class="tap-review-wrap">
+          <div class="bar" style="margin:0 0 12px">
+            <h3>Xem lại các câu đã làm</h3>
+            <div class="filter-tabs" style="margin:0">
+              <button class="${locXemTap === "all" ? "on" : ""}" onclick="locKetQuaTap('all')">Tất cả (${dsDaLam.length})</button>
+              <button class="${locXemTap === "wrong" ? "on" : ""}" onclick="locKetQuaTap('wrong')">Chỉ câu sai (${sai})</button>
+              <button class="${locXemTap === "right" ? "on" : ""}" onclick="locKetQuaTap('right')">Câu đúng (${dung})</button>
+            </div>
+          </div>
+          ${dsLoc.length
+            ? dsLoc.map(({ q, idx, tl, ct }) => taoTheXemLai({
+                q, idx, tl, ct,
+                idPrefix: "tap-review-q",
+                hienDiem: dangTap === "ds",
+                nutMoHtml: `<button class="link" style="font-size:13px" onclick="lamLai=null; chonCau(${idx})">Mở câu →</button>`
+              })).join("")
+            : `<p class="muted" style="margin-top:8px">${locXemTap === "wrong" ? "Không có câu nào sai trong nhóm này." : "Chưa có câu nào đúng trong nhóm này."}</p>`}
+        </div>` : '<p class="muted">Chọn số câu trong bảng câu hỏi để bắt đầu làm và xem lời giải chi tiết.</p>';
       $("#paper").innerHTML = dauTrang + `
         <div class="result">
           <h2>Chương ${chuong + 1}: ${chuoi(nganHang[chuong].ten)}</h2><b>${dung}/${tong}</b>
@@ -17893,7 +18989,7 @@ const nganHangTraLoiNgan12 = [
             <button class="light" onclick="thuLai(true)">Làm lại ${tong} câu</button>
           </div>
         </div>
-        <p class="muted">Chọn số câu trong bảng câu hỏi để xem lại đáp án và lời giải chi tiết.</p>`;
+        ${reviewTapHtml}`;
       return;
     }
 
@@ -17905,12 +19001,18 @@ const nganHangTraLoiNgan12 = [
       const dungCau = daChon === b.dapAn;
       const cacNut = b.luaChon.map((noiDung, i) => {
         const nhan = chuCai[i];
-        let mau = "";
-        if (daChon && nhan === b.dapAn) mau = "ok";
-        else if (nhan === daChon) mau = "bad";
+        let mau = "", tag = "";
+        if (daChon && nhan === b.dapAn) {
+          mau = "ok";
+          tag = nhan === daChon ? "Bạn chọn · Đáp án đúng" : "Đáp án đúng";
+        } else if (nhan === daChon) {
+          mau = "bad";
+          tag = "Bạn chọn";
+        }
         return `
           <button class="opt ${mau}" ${daChon ? "disabled" : ""} onclick="chonDapAn(${i})">
             <b>${nhan}</b><span>${vanBanToan(noiDung)}</span>
+            ${tag ? `<span class="opt-tag">${tag}</span>` : ""}
             ${mau === "ok" ? icon("check") : mau === "bad" ? icon("close") : ""}
           </button>`;
       }).join("");
@@ -18047,18 +19149,65 @@ const nganHangTraLoiNgan12 = [
   ];
   const tongSoDeKyThi = mauKyThi.reduce((s, k) => s + k.soDe, 0);
 
+  const khoaNhapThi = n => `vatli${n}.nhapThi.v1`;
   let phienThi = null;
   let boDemThi = null;
+  let demLuuNhap = 0;
+
+  function docNhapThi(n = lop) {
+    try {
+      const raw = localStorage.getItem(khoaNhapThi(n));
+      if (!raw) return null;
+      const d = JSON.parse(raw);
+      if (!d || typeof d !== "object" || !d.baiLam || !Array.isArray(d.baiLam.cau) || !d.baiLam.cau.length) return null;
+      return d;
+    } catch {
+      return null;
+    }
+  }
+
+  function luuNhapThi() {
+    if (!phienThi || phienThi.daNop) return;
+    if (phienThi.tongGiay > 0) {
+      phienThi.conLai = Math.max(1, phienThi.tongGiay - Math.floor((Date.now() - phienThi.batDauLuc) / 1000));
+    }
+    const nhap = {
+      tenDe: phienThi.tenDe,
+      maDe: phienThi.maDe || "",
+      phamVi: phienThi.phamVi || "",
+      viTri: phienThi.viTri || 0,
+      danhDau: [...phienThi.danhDau],
+      tongGiay: phienThi.tongGiay || 0,
+      conLai: phienThi.conLai || 0,
+      daLam: soCauDaLamThi(),
+      tongCau: phienThi.cau.length,
+      luuLuc: Date.now(),
+      baiLam: dongGoiBaiLam(phienThi)
+    };
+    try { localStorage.setItem(khoaNhapThi(lop), JSON.stringify(nhap)); } catch {}
+  }
+
+  function xoaNhapThi(veLai = false, n = lop) {
+    try { localStorage.removeItem(khoaNhapThi(n)); } catch {}
+    if (veLai && !phienThi) hienChonDeThi();
+  }
+
+  function luuNhapKhiAn() {
+    if (phienThi && !phienThi.daNop) luuNhapThi();
+  }
 
   function canhBaoDongTrang(e) {
     if (!phienThi || phienThi.daNop) return;
+    luuNhapThi();
     e.preventDefault();
     e.returnValue = true;
   }
 
   function roiPhienThi() {
-    if (phienThi && !phienThi.daNop &&
-        !confirm("Bạn chưa nộp bài. Nếu thoát, bạn sẽ mất các câu trả lời và danh sách câu đã đánh dấu. Bạn có muốn thoát không?")) return false;
+    const dangLam = Boolean(phienThi && !phienThi.daNop);
+    if (dangLam &&
+        !confirm("Bạn chưa nộp bài. Nếu thoát, bản nháp đang làm sẽ bị hủy. Bạn có muốn thoát không?")) return false;
+    if (dangLam) xoaNhapThi(false);
     dongDongHoThi();
     phienThi = null;
     return true;
@@ -18066,9 +19215,32 @@ const nganHangTraLoiNgan12 = [
 
   function dongDongHoThi() {
     window.removeEventListener("beforeunload", canhBaoDongTrang);
+    window.removeEventListener("pagehide", luuNhapKhiAn);
+    document.removeEventListener("visibilitychange", luuNhapKhiAn);
     if (boDemThi) {
       clearInterval(boDemThi);
       boDemThi = null;
+    }
+  }
+
+  function batDongHoThi() {
+    dongDongHoThi();
+    demLuuNhap = 0;
+    window.addEventListener("beforeunload", canhBaoDongTrang);
+    window.addEventListener("pagehide", luuNhapKhiAn);
+    document.addEventListener("visibilitychange", luuNhapKhiAn);
+    if (phienThi && phienThi.tongGiay > 0) {
+      boDemThi = setInterval(() => {
+        if (!phienThi || phienThi.daNop) { dongDongHoThi(); return; }
+        phienThi.conLai = Math.max(0, phienThi.tongGiay - Math.floor((Date.now() - phienThi.batDauLuc) / 1000));
+        const el = $("#examTimer");
+        if (el) {
+          el.textContent = dinhDangGio(phienThi.conLai);
+          el.classList.toggle("warn", phienThi.conLai <= 180);
+        }
+        if (phienThi.conLai <= 0) { nopBaiThi(true); return; }
+        if (++demLuuNhap >= 15) { demLuuNhap = 0; luuNhapThi(); }
+      }, 1000);
     }
   }
 
@@ -18098,17 +19270,19 @@ const nganHangTraLoiNgan12 = [
     return kq;
   }
 
-  function xaoCauMCQ(q, chuongSo, mucSo, rng = Math.random) {
+  function xaoCauMCQ(q, chuongSo, mucSo, rng = Math.random, nguon = "mcq") {
     const thuTu = xaoMang([0, 1, 2, 3], rng);
     const dapAnGoc = chuCai.indexOf(q.dapAn);
     return {
       loai: "mcq",
+      nguon,
       ma: q.ma,
       chuong: chuongSo,
       muc: mucSo,
       cauHoi: q.cauHoi,
       hinh: q.hinh || "",
       luaChon: thuTu.map(k => q.luaChon[k]),
+      thuTu,
       dapAn: chuCai[thuTu.indexOf(dapAnGoc)],
       loiGiai: q.loiGiai
     };
@@ -18258,20 +19432,28 @@ const nganHangTraLoiNgan12 = [
       daNop: false,
       locXem: "all"
     };
-    window.addEventListener("beforeunload", canhBaoDongTrang);
-    if (phut > 0) {
-      boDemThi = setInterval(() => {
-        if (!phienThi || phienThi.daNop) { dongDongHoThi(); return; }
-        phienThi.conLai = Math.max(0,phienThi.tongGiay - Math.floor((Date.now()-phienThi.batDauLuc)/1000));
-        const el = $("#examTimer");
-        if (el) {
-          el.textContent = dinhDangGio(phienThi.conLai);
-          el.classList.toggle("warn", phienThi.conLai <= 180);
-        }
-        if (phienThi.conLai <= 0) nopBaiThi(true);
-      }, 1000);
-    }
+    batDongHoThi();
+    luuNhapThi();
     hienLamBaiThi();
+  }
+
+  function tiepTucNhapThi() {
+    const nhap = docNhapThi(lop);
+    if (!nhap) { hienChonDeThi(); return; }
+    const pt = khoiPhucBaiLam({ ten: nhap.tenDe, maDe: nhap.maDe, baiLam: nhap.baiLam }, { daNop: false });
+    if (!pt) { xoaNhapThi(true); return; }
+    dongThiNghiem();
+    pt.phamVi = nhap.phamVi || "";
+    pt.viTri = Math.max(0, Math.min(pt.cau.length - 1, Number(nhap.viTri) || 0));
+    pt.danhDau = new Set((nhap.danhDau || []).filter(i => Number.isInteger(i) && i >= 0 && i < pt.cau.length));
+    pt.tongGiay = Number(nhap.tongGiay) || 0;
+    pt.conLai = pt.tongGiay > 0 ? Math.max(1, Math.min(pt.tongGiay, Number(nhap.conLai) || pt.tongGiay)) : 0;
+    pt.batDauLuc = pt.tongGiay > 0 ? Date.now() - (pt.tongGiay - pt.conLai) * 1000 : Date.now();
+    phienThi = pt;
+    batDongHoThi();
+    luuNhapThi();
+    hienLamBaiThi();
+    window.scrollTo(0, 0);
   }
 
   function hienChonDeThi() {
@@ -18317,18 +19499,45 @@ const nganHangTraLoiNgan12 = [
     const theKyThiHtml = kyThi45.map(theKyThi).join("");
     const lsHtml = lichSuThi.length ? `
       <div class="bar"><h2>Lịch sử thi thử gần đây</h2><a class="link" href="#tienich/tiendo">Quản lý tiến độ</a></div>
-      <div class="list">${lichSuThi.slice(0, 6).map(r => `
+      <div class="list">${lichSuThi.slice(0, 6).map((r, idx) => `
         <div class="row c0">
           <span class="square">${icon("clock")}</span>
           <div style="flex:1"><strong>${chuoi(r.ten)}</strong><small>${chuoi(r.ngay)} · Thời gian làm: ${chuoi(r.thoiGian)}</small></div>
+          ${r.baiLam && Array.isArray(r.baiLam.cau) && r.baiLam.cau.length ? `<button class="history-btn" onclick="xemLaiLichSuThi(${idx})">Xem lại bài</button>` : ""}
           <strong style="color:var(--blue);font-size:19px">${soDo(r.diem)}/10</strong>
         </div>`).join("")}</div>` : "";
+
+    const nhapDangLam = docNhapThi(lop);
+    const nhapHtml = nhapDangLam ? (() => {
+      const luc = nhapDangLam.luuLuc ? new Date(nhapDangLam.luuLuc) : null;
+      const gioLuu = luc && !Number.isNaN(luc.getTime())
+        ? luc.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) + " · " + luc.toLocaleDateString("vi-VN")
+        : "";
+      const tgCon = nhapDangLam.tongGiay > 0 ? `Còn lại ${dinhDangGio(nhapDangLam.conLai)}` : "Không giới hạn giờ";
+      return `
+        <div class="draft-banner" role="region" aria-label="Bài thi đang làm dở">
+          <div class="draft-info">
+            <div class="preset-meta">
+              <span class="badge warn">Bài thi đang làm dở</span>
+              <span class="badge">${nhapDangLam.daLam || 0}/${nhapDangLam.tongCau || nhapDangLam.baiLam.cau.length} câu đã làm</span>
+              <span class="badge">${tgCon}</span>
+            </div>
+            <strong>${chuoi(nhapDangLam.tenDe || "Bài thi thử")}</strong>
+            ${gioLuu ? `<small>Tự động lưu lúc ${chuoi(gioLuu)}</small>` : ""}
+          </div>
+          <div class="draft-actions">
+            <button class="btn" onclick="tiepTucNhapThi()">Tiếp tục làm bài →</button>
+            <button class="light" onclick="xoaNhapThi(true)">Bỏ bản nháp</button>
+          </div>
+        </div>`;
+    })() : "";
 
     main.innerHTML = `
       <div class="banner">
         <h1>Phòng thi thử Vật lý ${lop}</h1>
         <p>${tongSoDeKyThi} đề giữa kì và cuối kì (45 phút)${lop===12 ? " cùng 4 đề tốt nghiệp (50 phút)" : ""}. Chọn mã đề cố định hoặc trộn đề từ ngân hàng ${tongCau} câu.</p>
       </div>
+      ${nhapHtml}
       ${deTotNghiep ? theKyThi(deTotNghiep) : ""}
       <div class="bar">
         <div>
@@ -18411,7 +19620,7 @@ const nganHangTraLoiNgan12 = [
     } else {
       tenDe = "Đề tổng hợp 24 bài học";
       phut = 0;
-      cau = xaoMang(baiHoc).map(b => xaoCauMCQ(b, b.chuong, 0));
+      cau = xaoMang(baiHoc).map(b => xaoCauMCQ(b, b.chuong, 0, Math.random, "bh"));
       heSo = { mcq: 10 / cau.length, ds: 0, tln: 0 };
     }
 
@@ -18425,17 +19634,28 @@ const nganHangTraLoiNgan12 = [
     return String(m).padStart(2, "0") + ":" + String(r).padStart(2, "0");
   }
 
+  function laTrongDS(v) {
+    return v === undefined || v === null;
+  }
+
+  function daBoTrongCau(q, tl) {
+    if (q.loai === "mcq") return !tl;
+    if (q.loai === "ds") return !Array.isArray(tl) || tl.every(laTrongDS);
+    return tl === undefined || tl === null || String(tl).trim() === "";
+  }
+
   function daTraLoiThi(idx) {
     const q = phienThi.cau[idx];
     const tl = phienThi.traLoi[idx];
     if (q.loai === "mcq") return Boolean(tl);
-    if (q.loai === "ds") return Array.isArray(tl) && tl.filter(v => v !== undefined).length === 4;
-    return tl !== undefined && String(tl).trim() !== "";
+    if (q.loai === "ds") return Array.isArray(tl) && tl.filter(v => !laTrongDS(v)).length === 4;
+    return tl !== undefined && tl !== null && String(tl).trim() !== "";
   }
 
   function chonDapAnThi(nhan) {
     if (!phienThi || phienThi.daNop) return;
     phienThi.traLoi[phienThi.viTri] = nhan;
+    luuNhapThi();
     hienLamBaiThi();
   }
 
@@ -18444,6 +19664,7 @@ const nganHangTraLoiNgan12 = [
     const arr = Array.isArray(phienThi.traLoi[phienThi.viTri]) ? [...phienThi.traLoi[phienThi.viTri]] : [];
     arr[k] = val;
     phienThi.traLoi[phienThi.viTri] = arr;
+    luuNhapThi();
     hienLamBaiThi();
   }
 
@@ -18452,6 +19673,7 @@ const nganHangTraLoiNgan12 = [
     const i = phienThi.viTri;
     const truoc = daTraLoiThi(i);
     phienThi.traLoi[i] = val;
+    luuNhapThi();
     const sau = daTraLoiThi(i);
     if (truoc === sau) return;
     // Giữ nguyên ô đang nhập và vị trí con trỏ.
@@ -18474,12 +19696,14 @@ const nganHangTraLoiNgan12 = [
     if (!phienThi || phienThi.daNop) return;
     if (phienThi.danhDau.has(phienThi.viTri)) phienThi.danhDau.delete(phienThi.viTri);
     else phienThi.danhDau.add(phienThi.viTri);
+    luuNhapThi();
     hienLamBaiThi();
   }
 
   function chuyenCauThi(idx) {
     if (!phienThi) return;
     phienThi.viTri = Math.max(0, Math.min(phienThi.cau.length - 1, idx));
+    luuNhapThi();
     hienLamBaiThi();
   }
 
@@ -18523,6 +19747,117 @@ const nganHangTraLoiNgan12 = [
     return { tongDiem, diemMCQ, diemDS, diemTLN, dungMCQ, tongM, dungDS, tongD, dungTLN, tongT, theoChuong, chiTiet };
   }
 
+  function dongGoiBaiLam(pt) {
+    const tlSach = {};
+    for (const [k, v] of Object.entries(pt.traLoi || {})) {
+      if (Array.isArray(v)) tlSach[k] = [0, 1, 2, 3].map(i => (v[i] === true || v[i] === false) ? v[i] : null);
+      else if (v !== undefined && v !== null && String(v).trim() !== "") tlSach[k] = v;
+    }
+    return {
+      cheDo: pt.cheDo,
+      maKy: pt.maKy || "",
+      deSo: pt.deSo || 0,
+      chuongChon: pt.chuongChon || 0,
+      heSo: pt.heSo,
+      cau: pt.cau.map(q => q.loai === "mcq"
+        ? [q.nguon === "bh" ? "bh" : "mcq", q.ma, Array.isArray(q.thuTu) ? q.thuTu : [0, 1, 2, 3], q.chuong, q.muc || 0]
+        : [q.loai, q.ma]),
+      traLoi: tlSach
+    };
+  }
+
+  function khoiPhucBaiLam(rec, { daNop = true } = {}) {
+    const bl = rec && rec.baiLam;
+    if (!bl || !Array.isArray(bl.cau) || !bl.cau.length) return null;
+    const mcqMap = new Map();
+    nganHang.forEach((ch, ci) => ch.nhom.forEach((g, mi) => g.forEach(q => mcqMap.set(q.ma, { q, chuong: ci + 1, muc: mi }))));
+    const bhMap = new Map(baiHoc.map(b => [b.ma, b]));
+    const dsMap = new Map(nganHangDungSai.map(q => [q.ma, q]));
+    const tlnMap = new Map(nganHangTraLoiNgan.map(q => [q.ma, q]));
+    const cau = [];
+    const traLoiMoi = {};
+    bl.cau.forEach((entry, oldIdx) => {
+      if (!Array.isArray(entry)) return;
+      const [loai, ma, thuTu, chuongSo, mucSo] = entry;
+      let qObj = null;
+      if (loai === "mcq" || loai === "bh") {
+        const goc = loai === "bh" ? bhMap.get(ma) : mcqMap.get(ma)?.q;
+        if (!goc || !Array.isArray(goc.luaChon)) return;
+        const hopLe = Array.isArray(thuTu) && thuTu.length === 4 && [0, 1, 2, 3].every(i => thuTu.includes(i));
+        const tt = hopLe ? thuTu : [0, 1, 2, 3];
+        const dapAnGoc = chuCai.indexOf(goc.dapAn);
+        qObj = {
+          loai: "mcq",
+          nguon: loai,
+          ma: goc.ma,
+          chuong: chuongSo || (loai === "bh" ? goc.chuong : mcqMap.get(ma)?.chuong) || 1,
+          muc: mucSo || 0,
+          cauHoi: goc.cauHoi,
+          hinh: goc.hinh || "",
+          luaChon: tt.map(k => goc.luaChon[k]),
+          thuTu: tt,
+          dapAn: chuCai[tt.indexOf(dapAnGoc)],
+          loiGiai: goc.loiGiai
+        };
+      } else if (loai === "ds") {
+        const goc = dsMap.get(ma);
+        if (goc) qObj = { loai: "ds", ...goc };
+      } else if (loai === "tln") {
+        const goc = tlnMap.get(ma);
+        if (goc) qObj = { loai: "tln", ...goc };
+      }
+      if (!qObj) return;
+      const newIdx = cau.length;
+      cau.push(qObj);
+      const val = bl.traLoi ? bl.traLoi[oldIdx] : undefined;
+      if (val !== undefined && val !== null) {
+        traLoiMoi[newIdx] = Array.isArray(val)
+          ? val.map(v => (v === true || v === false) ? v : undefined)
+          : val;
+      }
+    });
+    if (!cau.length) return null;
+    const pt = {
+      cheDo: bl.cheDo || "chuan45",
+      maKy: bl.maKy || "",
+      deSo: bl.deSo || 0,
+      maDe: rec.maDe || "",
+      chuongChon: bl.chuongChon || 0,
+      tenDe: rec.ten || "Bài thi đã nộp",
+      phamVi: "",
+      cau,
+      heSo: bl.heSo || { mcq: 0.25, ds: 1, tln: 0.25 },
+      viTri: 0,
+      traLoi: traLoiMoi,
+      danhDau: new Set(),
+      tongGiay: 0,
+      conLai: 0,
+      batDauLuc: Date.now(),
+      daNop,
+      tuLichSu: daNop,
+      ngayNop: rec.ngay || "",
+      thoiGianLam: rec.thoiGian || "",
+      locXem: "all"
+    };
+    if (daNop) pt.ketQua = tinhKetQuaThi(pt);
+    return pt;
+  }
+
+  function xemLaiLichSuThi(idx) {
+    const rec = lichSuThi[idx];
+    const pt = khoiPhucBaiLam(rec);
+    if (!pt) return;
+    if (location.hash !== "#thi") {
+      history.replaceState(history.state, "", "#thi");
+      dieuHuong();
+    }
+    dongThiNghiem();
+    dongDongHoThi();
+    phienThi = pt;
+    hienKetQuaThi();
+    window.scrollTo(0, 0);
+  }
+
   function nopBaiThi(tuDong = false) {
     if (!phienThi || phienThi.daNop) return;
     const daLam = soCauDaLamThi();
@@ -18531,6 +19866,7 @@ const nganHangTraLoiNgan12 = [
     }
     dongDongHoThi();
     phienThi.daNop = true;
+    xoaNhapThi(false);
     const kq = tinhKetQuaThi(phienThi);
     phienThi.ketQua = kq;
     const giayLam = Math.max(1, Math.round((Date.now() - phienThi.batDauLuc) / 1000));
@@ -18540,8 +19876,10 @@ const nganHangTraLoiNgan12 = [
       maDe: phienThi.maDe || "",
       diem: kq.tongDiem,
       thoiGian: dinhDangGio(giayLam),
-      ngay: now.toLocaleDateString("vi-VN") + " " + now.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })
+      ngay: now.toLocaleDateString("vi-VN") + " " + now.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }),
+      baiLam: dongGoiBaiLam(phienThi)
     });
+    if (lichSuThi.length > 20) lichSuThi.length = 20;
     if (phienThi.maDe) {
       const cu = ketQuaDeThi[phienThi.maDe];
       phienThi.kyLucMoi = !cu || kq.tongDiem > cu.caoNhat;
@@ -18644,12 +19982,156 @@ const nganHangTraLoiNgan12 = [
               <span id="examDone" style="color:var(--blue)"></span>
               <span style="color:var(--amber)">Đánh dấu: ${phienThi.danhDau.size}</span>
             </div>
+            <small class="muted" style="display:block;margin-top:8px">Tự động lưu nháp khi bạn trả lời.</small>
             <hr>
             <button class="light" style="width:100%" onclick="hienChonDeThi()">Thoát &amp; Chọn đề khác</button>
           </div>
         </aside>
       </div>`;
     capNhatTienDoThi();
+  }
+
+  function taoTheXemLai({ q, idx, tl, ct, idPrefix = "review-q", hienDiem = true, nutMoHtml = "" }) {
+    const boTrong = daBoTrongCau(q, tl);
+    const lopThe = ct.ok ? "ok" : boTrong ? "rev-miss" : "bad";
+    const hinhHtml = q.hinh ? `<div class="q-figure">${q.hinh}</div>` : "";
+    let chiTietGiai = "";
+
+    if (q.loai === "mcq") {
+      const laDung = tl === q.dapAn;
+      const idxChon = tl ? chuCai.indexOf(tl) : -1;
+      const nhanTrangThai = laDung
+        ? `<span class="review-status rev-ok">✓ Đúng${hienDiem ? ` · +${soDo(ct.diem)}đ` : ""}</span>`
+        : idxChon >= 0
+        ? `<span class="review-status rev-bad">✕ Sai · Bạn chọn ${tl} · Đúng: ${q.dapAn}</span>`
+        : `<span class="review-status rev-miss">— Chưa trả lời · Đúng: ${q.dapAn}</span>`;
+      const donCot = q.luaChon.some(s => String(s).replace(/\$[^$]*\$/g, "xxxx").length > 62);
+      const optsHtml = q.luaChon.map((nd, i) => {
+        const nhan = chuCai[i];
+        const laDapAn = nhan === q.dapAn;
+        const laBanChon = nhan === tl;
+        let cls = "is-dim", tagHtml = "";
+        if (laDapAn && laBanChon) {
+          cls = "is-correct";
+          tagHtml = '<span class="review-opt-tag rev-ok">✓ Bạn chọn · Đáp án đúng</span>';
+        } else if (laDapAn) {
+          cls = "is-correct";
+          tagHtml = '<span class="review-opt-tag rev-ok">✓ Đáp án đúng</span>';
+        } else if (laBanChon) {
+          cls = "is-wrong";
+          tagHtml = '<span class="review-opt-tag rev-bad">✕ Bạn chọn</span>';
+        }
+        return `
+          <div class="review-opt ${cls}">
+            <span class="review-opt-letter">${nhan}</span>
+            <div class="review-opt-body">
+              <span class="review-opt-text">${vanBanToan(nd)}</span>
+              ${tagHtml}
+            </div>
+          </div>`;
+      }).join("");
+      chiTietGiai = `
+        <div class="review-head">
+          <div class="review-title">
+            <strong>Câu ${idx + 1}</strong>
+            <span class="badge">Nhiều lựa chọn</span>
+            ${nutMoHtml}
+          </div>
+          ${nhanTrangThai}
+        </div>
+        <p class="review-q">${vanBanToan(q.cauHoi)}</p>
+        ${hinhHtml}
+        <div class="review-opts ${donCot ? "single-col" : ""}">${optsHtml}</div>
+        <div class="review-exp"><b>Lời giải:</b> ${vanBanToan(q.loiGiai)}</div>`;
+    } else if (q.loai === "ds") {
+      const arr = Array.isArray(tl) ? tl : [];
+      const chuY = ["a", "b", "c", "d"];
+      const nhanTrangThai = ct.soY === 4
+        ? `<span class="review-status rev-ok">✓ Trọn 4/4 ý${hienDiem ? ` · +${soDo(ct.diem)}đ` : ""}</span>`
+        : boTrong
+        ? `<span class="review-status rev-miss">— Chưa trả lời${hienDiem ? " · 0đ" : ""}</span>`
+        : `<span class="review-status rev-bad">Đúng ${ct.soY}/4 ý${hienDiem ? ` · +${soDo(ct.diem)}đ` : ""}</span>`;
+      const dsHtml = q.y.map((it, k) => {
+        const trong = laTrongDS(arr[k]);
+        const chon = trong ? "Bỏ trống" : arr[k] ? "Đúng" : "Sai";
+        const dapAnStr = it.dapAn ? "Đúng" : "Sai";
+        const okY = !trong && arr[k] === it.dapAn;
+        const clsY = okY ? "rev-ok" : trong ? "rev-miss" : "rev-bad";
+        const cmpHtml = okY
+          ? `<span class="review-opt-tag rev-ok">✓ Bạn chọn: ${chon}</span>`
+          : `${trong
+              ? '<span class="review-opt-tag rev-miss">— Bỏ trống</span>'
+              : `<span class="review-opt-tag rev-bad">✕ Bạn chọn: ${chon}</span>`}
+             <span class="review-opt-tag rev-ok">✓ Đáp án: ${dapAnStr}</span>`;
+        return `
+          <div class="review-ds-item ${clsY}">
+            <div class="review-ds-top">
+              <div class="review-ds-text"><b>${chuY[k]})</b> ${vanBanToan(it.noiDung)}</div>
+              <div class="review-ds-cmp">${cmpHtml}</div>
+            </div>
+            <div class="review-ds-exp"><b>Giải thích:</b> ${vanBanToan(it.giai)}</div>
+          </div>`;
+      }).join("");
+      chiTietGiai = `
+        <div class="review-head">
+          <div class="review-title">
+            <strong>Câu ${idx + 1}</strong>
+            <span class="badge l1">Đúng / Sai</span>
+            ${nutMoHtml}
+          </div>
+          ${nhanTrangThai}
+        </div>
+        <p class="review-q">${vanBanToan(q.deBai)}</p>
+        ${hinhHtml}
+        <div class="review-ds-list">${dsHtml}</div>`;
+    } else {
+      const coNhap = !boTrong;
+      const dv = q.donVi ? " " + chuoi(q.donVi) : "";
+      const nhanTrangThai = ct.ok
+        ? `<span class="review-status rev-ok">✓ Chính xác${hienDiem ? ` · +${soDo(ct.diem)}đ` : ""}</span>`
+        : coNhap
+        ? `<span class="review-status rev-bad">✕ Chưa đúng${hienDiem ? " · 0đ" : ""}</span>`
+        : `<span class="review-status rev-miss">— Chưa trả lời${hienDiem ? " · 0đ" : ""}</span>`;
+      chiTietGiai = `
+        <div class="review-head">
+          <div class="review-title">
+            <strong>Câu ${idx + 1}</strong>
+            <span class="badge l2">Trả lời ngắn</span>
+            ${nutMoHtml}
+          </div>
+          ${nhanTrangThai}
+        </div>
+        <p class="review-q">${vanBanToan(q.cauHoi)}</p>
+        ${hinhHtml}
+        <div class="review-sa-cmp">
+          <div class="review-sa-box ${ct.ok ? "rev-ok" : coNhap ? "rev-bad" : "rev-miss"}">
+            <small>${ct.ok ? "✓ Bạn nhập" : coNhap ? "✕ Bạn nhập" : "— Bạn nhập"}</small>
+            <strong>${coNhap ? chuoi(String(tl).trim()) + dv : "Chưa trả lời"}</strong>
+          </div>
+          <div class="review-sa-box rev-ok">
+            <small>✓ Đáp án đúng</small>
+            <strong>${soDo(q.dapAn)}${dv}</strong>
+          </div>
+        </div>
+        <div class="review-exp"><b>Lời giải:</b> ${vanBanToan(q.loiGiai)}</div>`;
+    }
+    return `<div id="${idPrefix}-${idx}" class="review-item ${lopThe}">${chiTietGiai}</div>`;
+  }
+
+  function nhayDenCauXem(idx) {
+    if (!phienThi || !phienThi.ketQua) return;
+    let el = document.getElementById(`review-q-${idx}`);
+    if (!el) {
+      phienThi.locXem = "all";
+      hienKetQuaThi();
+      el = document.getElementById(`review-q-${idx}`);
+    }
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
+    el.classList.remove("focus-flash");
+    void el.offsetWidth;
+    el.classList.add("focus-flash");
+    setTimeout(() => el.classList.remove("focus-flash"), 1400);
   }
 
   function locXemThi(loai) {
@@ -18677,36 +20159,31 @@ const nganHangTraLoiNgan12 = [
         </div>`;
     }).join("");
 
-    const dsXem = phienThi.cau.map((q, idx) => ({ q, idx, ct: kq.chiTiet[idx] }))
-      .filter(x => phienThi.locXem === "all" || !x.ct.ok);
+    const tatCaXem = phienThi.cau.map((q, idx) => ({ q, idx, ct: kq.chiTiet[idx], tl: phienThi.traLoi[idx] }));
+    const soSai = tatCaXem.filter(x => !x.ct.ok).length;
+    const soDung = tatCaXem.length - soSai;
+    const dsXem = tatCaXem.filter(x =>
+      phienThi.locXem === "all" ? true : phienThi.locXem === "wrong" ? !x.ct.ok : x.ct.ok
+    );
 
-    const reviewHtml = dsXem.length ? dsXem.map(({ q, idx, ct }) => {
-      const tl = phienThi.traLoi[idx];
-      let chiTietGiai = "";
-      if (q.loai === "mcq") {
-        chiTietGiai = `
-          <p><strong>Câu ${idx + 1} (Nhiều lựa chọn):</strong> ${vanBanToan(q.cauHoi)}</p>
-          ${q.hinh ? `<div class="q-figure">${q.hinh}</div>` : ""}
-          <p style="margin-top:6px">Bạn chọn: <b>${tl || "Chưa trả lời"}</b> · Đáp án đúng: <b style="color:var(--green)">${q.dapAn}</b> (${vanBanToan(q.luaChon[chuCai.indexOf(q.dapAn)])})</p>
-          <p class="muted" style="margin-top:6px"><b>Lời giải:</b> ${vanBanToan(q.loiGiai)}</p>`;
-      } else if (q.loai === "ds") {
-        const arr = Array.isArray(tl) ? tl : [];
-        const chuY = ["a", "b", "c", "d"];
-        chiTietGiai = `
-          <p><strong>Câu ${idx + 1} (Đúng/Sai · Đúng ${ct.soY}/4 ý · ${soDo(ct.diem)}đ):</strong> ${vanBanToan(q.deBai)}</p>
-          <ul style="margin:8px 0 0;padding-left:18px">${q.y.map((it, k) => {
-            const chon = arr[k] === undefined ? "Bỏ trống" : arr[k] ? "Đúng" : "Sai";
-            const ok = arr[k] === it.dapAn;
-            return `<li style="margin-bottom:5px"><b>${chuY[k]})</b> ${vanBanToan(it.noiDung)} — Bạn chọn: <b>${chon}</b> | Đúng: <b style="color:${ok ? "var(--green)" : "var(--red)"}">${it.dapAn ? "Đúng" : "Sai"}</b>. <small>${vanBanToan(it.giai)}</small></li>`;
-          }).join("")}</ul>`;
-      } else {
-        chiTietGiai = `
-          <p><strong>Câu ${idx + 1} (Trả lời ngắn):</strong> ${vanBanToan(q.cauHoi)}</p>
-          <p style="margin-top:6px">Bạn nhập: <b>${tl ? chuoi(tl) : "Chưa trả lời"}</b> · Đáp án đúng: <b style="color:var(--green)">${soDo(q.dapAn)} ${chuoi(q.donVi)}</b></p>
-          <p class="muted" style="margin-top:6px"><b>Lời giải:</b> ${vanBanToan(q.loiGiai)}</p>`;
-      }
-      return `<div class="review-item ${ct.ok ? "ok" : "bad"}">${chiTietGiai}</div>`;
-    }).join("") : '<p class="muted" style="margin-top:12px">Tuyệt vời! Không có câu nào sai trong bài thi này.</p>';
+    const mapBtnsHtml = tatCaXem.map(({ q, idx, ct, tl }) => {
+      const boTrong = daBoTrongCau(q, tl);
+      const cls = ct.ok ? "rev-ok" : boTrong ? "rev-miss" : "rev-bad";
+      let moTa = `Câu ${idx + 1}: `;
+      if (q.loai === "mcq") moTa += `${tl ? "Bạn chọn " + tl : "Chưa trả lời"} · Đáp án đúng ${q.dapAn}`;
+      else if (q.loai === "ds") moTa += boTrong ? "Chưa trả lời" : `Đúng ${ct.soY}/4 ý`;
+      else moTa += `${boTrong ? "Chưa trả lời" : "Bạn nhập " + String(tl).trim()} · Đáp án đúng ${soDo(q.dapAn)}`;
+      return `<button type="button" class="review-map-btn ${cls}" title="${chuoi(moTa)}" aria-label="${chuoi(moTa)}" onclick="nhayDenCauXem(${idx})">${idx + 1}</button>`;
+    }).join("");
+
+    const emptyMsg = phienThi.locXem === "wrong"
+      ? "Tuyệt vời! Không có câu nào sai trong bài thi này."
+      : phienThi.locXem === "right"
+      ? "Chưa có câu nào đạt trọn điểm trong bài thi này."
+      : "Không có câu hỏi để hiển thị.";
+    const reviewHtml = dsXem.length
+      ? dsXem.map(({ q, idx, ct, tl }) => taoTheXemLai({ q, idx, tl, ct })).join("")
+      : `<p class="muted" style="margin-top:12px">${emptyMsg}</p>`;
 
     let hanhDongHtml = "";
     if (phienThi.cheDo === "kythi") {
@@ -18729,6 +20206,7 @@ const nganHangTraLoiNgan12 = [
       <div class="box">
         <div class="result" style="padding:8px 0 16px">
           <small>${chuoi(phienThi.tenDe)}</small>
+          ${phienThi.tuLichSu ? `<div style="margin-top:6px"><span class="badge hot">Xem lại bài đã nộp · ${chuoi(phienThi.ngayNop)}${phienThi.thoiGianLam ? ` · Làm trong ${chuoi(phienThi.thoiGianLam)}` : ""}</span></div>` : ""}
           <div><b>${soDo(kq.tongDiem)}</b> <span style="font-size:22px;color:var(--sub)">/ 10 điểm</span></div>
           ${phienThi.maDe && phienThi.kyLucMoi ? `<p style="color:var(--green);font-weight:700;margin-top:4px">Đã cập nhật điểm cao nhất cho mã đề này!</p>` : ""}
           <div class="score-cards">
@@ -18744,9 +20222,21 @@ const nganHangTraLoiNgan12 = [
       <div class="bar">
         <h2>Xem lại chi tiết bài làm</h2>
         <div class="filter-tabs" style="margin:0">
-          <button class="${phienThi.locXem === "all" ? "on" : ""}" onclick="locXemThi('all')">Tất cả (${phienThi.cau.length})</button>
-          <button class="${phienThi.locXem === "wrong" ? "on" : ""}" onclick="locXemThi('wrong')">Chỉ câu sai / chưa trọn (${kq.chiTiet.filter(x => !x.ok).length})</button>
+          <button class="${phienThi.locXem === "all" ? "on" : ""}" onclick="locXemThi('all')">Tất cả (${tatCaXem.length})</button>
+          <button class="${phienThi.locXem === "wrong" ? "on" : ""}" onclick="locXemThi('wrong')">Chỉ câu sai / chưa trọn (${soSai})</button>
+          <button class="${phienThi.locXem === "right" ? "on" : ""}" onclick="locXemThi('right')">Câu đúng (${soDung})</button>
         </div>
+      </div>
+      <div class="review-map-box">
+        <div class="review-map-head">
+          <strong style="font-size:14.5px;color:var(--ink-strong)">Phiếu đối chiếu nhanh (nhấn số câu để đi tới)</strong>
+          <div class="review-map-legend">
+            <span><i style="background:var(--green)"></i>Đúng</span>
+            <span><i style="background:var(--red)"></i>Sai / chưa trọn</span>
+            <span><i style="border:1.5px dashed var(--amber);background:var(--amber-bg)"></i>Chưa trả lời</span>
+          </div>
+        </div>
+        <div class="review-map-nums">${mapBtnsHtml}</div>
       </div>
       ${reviewHtml}`;
   }
@@ -19159,11 +20649,12 @@ const nganHangTraLoiNgan12 = [
           <h3>Lịch sử thi thử Lớp ${lop} (${lichSuThi.length} lần)</h3>
           <a class="link" href="#thi">Thi thêm đề mới</a>
         </div>
-        <div class="list" style="box-shadow:none">${lichSuThi.map(r => {
+        <div class="list" style="box-shadow:none">${lichSuThi.map((r, idx) => {
           const cls = r.diem >= 8 ? "hi" : r.diem >= 5 ? "mid" : "lo";
           return `
             <div class="row c0">
               <div style="flex:1"><strong>${chuoi(r.ten)}</strong><small>${chuoi(r.ngay)} · Làm trong ${chuoi(r.thoiGian)}</small></div>
+              ${r.baiLam && Array.isArray(r.baiLam.cau) && r.baiLam.cau.length ? `<button class="history-btn" onclick="xemLaiLichSuThi(${idx})">Xem lại bài</button>` : ""}
               <span class="score-pill ${cls}">${soDo(r.diem)} / 10</span>
             </div>`;
         }).join("")}</div>
@@ -19394,6 +20885,8 @@ const nganHangTraLoiNgan12 = [
       daHoc.clear();
       lichSuThi.length = 0;
       Object.keys(ketQuaDeThi).forEach(k => delete ketQuaDeThi[k]);
+      xoaNhapThi(false);
+      xoaTrangThaiFC();
     }
     luuTienDo();
     hienTienIch("tiendo");
@@ -19933,6 +21426,20 @@ const nganHangTraLoiNgan12 = [
         chuyenCauThi(phienThi.viTri + 1);
       } else if (e.key === "ArrowLeft" && phienThi.viTri > 0) {
         chuyenCauThi(phienThi.viTri - 1);
+      }
+    } else if (trang === "congthuc" && cheDoCongThuc === "flashcard") {
+      if ((e.code === "Space" || (e.key === "Enter" && e.target.classList?.contains("fc-card"))) &&
+          tag !== "BUTTON" && tag !== "A" && !fcState.xong) {
+        e.preventDefault();
+        latFlashcard();
+      } else if (e.key === "ArrowRight") {
+        chuyenFlashcard(1);
+      } else if (e.key === "ArrowLeft") {
+        chuyenFlashcard(-1);
+      } else if (e.key === "1" && !fcState.xong) {
+        danhGiaFlashcard("on");
+      } else if (e.key === "2" && !fcState.xong) {
+        danhGiaFlashcard("thuoc");
       }
     }
   });
