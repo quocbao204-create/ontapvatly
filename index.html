@@ -758,20 +758,47 @@
     .lab-board {
       border: 1px solid var(--edge);
       background: var(--lab-bg);
-      border-radius: 14px;
+      border-radius: 16px;
       overflow: hidden;
+      box-shadow: var(--shadow);
     }
-    .lab-viewport { overflow-x: auto; }
-    .lab-viewport.zoomed .lab-figure { min-width: 720px; }
+    .lab-viewport { overflow-x: auto; padding: 6px 6px 2px; }
+    .lab-viewport.zoomed .lab-figure { min-width: 820px; max-width: 960px; }
     .lab-controls label[hidden], .lab-time[hidden] { display: none; }
     .lab-head { flex-wrap: wrap; }
-    .lab-head .lab-actions { margin-left: auto; }
-    .lab .lab-actions button { padding-inline: 9px; }
+    .lab-head .lab-actions { margin-left: auto; flex-wrap: wrap; }
+    .lab .lab-actions button { padding-inline: 10px; font-size: 13.5px; }
+    .lab .lab-actions button[aria-pressed="true"] {
+      background: var(--blue-soft);
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+    .lab-speed {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 2px;
+      border-radius: 9px;
+      border: 1px solid var(--edge);
+      background: var(--surface);
+    }
+    .lab .lab-speed button {
+      border: 0;
+      padding: 4px 8px;
+      font-size: 12.5px;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--sub);
+    }
+    .lab .lab-speed button[aria-pressed="true"] {
+      background: var(--blue);
+      color: #ffffff;
+    }
     .lab-name { flex-wrap: wrap; gap: 2px 6px; }
     .lab-figure {
       position: relative;
       width: 100%;
-      max-width: 570px;
+      max-width: 700px;
       margin: auto;
       container-type: inline-size;
     }
@@ -784,15 +811,16 @@
       position: absolute;
       transform: translate(-50%, -50%);
       white-space: nowrap;
-      font-size: clamp(9px, 3cqw, 16px);
+      font-size: clamp(9px, 2.7cqw, 16px);
       line-height: 1;
       pointer-events: none;
     }
     .lab-time {
-      padding: 0 14px 12px;
+      padding: 4px 14px 12px;
       font-size: 14px;
       font-weight: bold;
       flex-wrap: wrap;
+      gap: 8px;
     }
     .lab-results {
       display: flex;
@@ -803,7 +831,7 @@
     .lab-results div {
       flex: 1;
       text-align: center;
-      padding: 0 4px;
+      padding: 2px 6px;
       font-size: 13.5px;
       color: var(--sub);
     }
@@ -812,21 +840,25 @@
     }
     .lab-results strong {
       display: block;
-      color: var(--ink-strong);
-      font-size: 17px;
+      color: var(--blue);
+      font-size: 17.5px;
       margin-top: 2px;
     }
     .lab-controls {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr));
-      margin: 16px 0 12px;
-      gap: 10px 22px;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+      margin: 14px 0 12px;
+      gap: 10px 14px;
     }
     .lab-controls label {
       display: block;
       width: 100%;
       color: var(--sub);
-      font-size: 14px;
+      font-size: 13.5px;
+      padding: 9px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--edge-soft);
+      background: var(--surface-soft);
     }
     .lab-name b {
       color: var(--blue);
@@ -1569,6 +1601,513 @@
       display: none;
     }
 
+    /* Progress Dashboard — Vivid Physics Mastery Studio */
+    .dash-banner {
+      position: relative;
+      overflow: hidden;
+      border-radius: 22px;
+      padding: 24px 26px;
+      margin-top: 14px;
+      background: linear-gradient(132deg, #102a68 0%, #1d4ed8 54%, #0f766e 100%);
+      color: #ffffff;
+      box-shadow: 0 12px 28px #102a6829;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 22px 26px;
+      align-items: center;
+    }
+    [data-theme="dark"] .dash-banner {
+      background: linear-gradient(132deg, #0d1f4d 0%, #193c9c 55%, #0c5956 100%);
+      box-shadow: 0 12px 30px #00000050;
+    }
+    .dash-banner-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: .18;
+    }
+    .dash-banner > *:not(.dash-banner-bg) {
+      position: relative;
+      z-index: 1;
+    }
+    .dash-ring {
+      position: relative;
+      width: 138px;
+      height: 138px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+    }
+    .dash-ring svg {
+      width: 138px;
+      height: 138px;
+      display: block;
+      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, .25));
+    }
+    .dash-ring-val {
+      position: absolute;
+      text-align: center;
+      line-height: 1.1;
+    }
+    .dash-ring-val b {
+      display: block;
+      font-size: 31px;
+      font-weight: 800;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -1px;
+    }
+    .dash-ring-val small {
+      font-size: 12px;
+      font-weight: 700;
+      color: #c8e3ff;
+    }
+    .dash-hero-main {
+      display: grid;
+      gap: 12px;
+      min-width: 0;
+    }
+    .dash-hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .dash-rank {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 99px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, .16);
+      color: #e6f6ff;
+      backdrop-filter: blur(4px);
+    }
+    .dash-hero-main h3 {
+      font-size: 24px;
+      color: #ffffff;
+      letter-spacing: -.5px;
+      margin-top: 4px;
+    }
+    .dash-hero-main p {
+      font-size: 14px;
+      color: #d7eaff;
+      max-width: 58ch;
+      margin-top: 3px;
+    }
+    .dash-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 14px;
+      background: #ffffff;
+      color: #1543b5;
+      box-shadow: 0 6px 16px rgba(9, 25, 66, .25);
+      transition: .16s;
+      white-space: nowrap;
+    }
+    .dash-cta:hover {
+      background: #eef6ff;
+      color: #0e3394;
+      transform: translateY(-2px);
+    }
+    .dash-medals {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, .18);
+    }
+    .medal {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, .09);
+      border: 1px solid rgba(255, 255, 255, .14);
+      min-width: 0;
+      transition: .16s;
+    }
+    .medal.on {
+      background: linear-gradient(135deg, rgba(255, 214, 79, .24), rgba(52, 211, 153, .22));
+      border-color: rgba(255, 224, 117, .55);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, .14);
+    }
+    .medal-ic {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, .14);
+      color: #b7d2f5;
+    }
+    .medal.on .medal-ic {
+      background: #fbbf24;
+      color: #1b2845;
+    }
+    .medal-ic svg {
+      width: 16px;
+      height: 16px;
+    }
+    .medal-txt {
+      min-width: 0;
+      line-height: 1.2;
+    }
+    .medal-txt strong {
+      display: block;
+      font-size: 12px;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .medal-txt small {
+      display: block;
+      font-size: 11px;
+      color: #c2daf6;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .medal:not(.on) {
+      opacity: .72;
+    }
+    .dash-kpis-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+    .kpi-card {
+      border: 1px solid var(--edge);
+      border-top: 4px solid var(--ink-c);
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 15px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      min-width: 0;
+      transition: .16s;
+    }
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-hover);
+    }
+    .kpi-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .kpi-ic {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: var(--bg-c);
+      color: var(--ink-c);
+      flex-shrink: 0;
+    }
+    .kpi-ic svg {
+      width: 18px;
+      height: 18px;
+    }
+    .kpi-card strong {
+      font-size: 25px;
+      color: var(--ink-strong);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+    .kpi-card strong span {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .dash-card {
+      border: 1px solid var(--edge);
+      background: var(--surface);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+    .dash-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .dash-card-head h3 {
+      font-size: 17.5px;
+      color: var(--ink-strong);
+    }
+    .dash-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .dash-radar {
+      display: grid;
+      justify-items: center;
+      padding: 4px 0 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px dashed var(--edge);
+    }
+    .dash-radar svg {
+      width: min(100%, 340px);
+      height: auto;
+      display: block;
+    }
+    .dash-legend {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      justify-content: center;
+      font-size: 12.5px;
+      color: var(--sub);
+      margin-top: 4px;
+    }
+    .dash-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dash-legend i {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+    .dash-ch-list {
+      display: grid;
+      gap: 10px;
+    }
+    .dash-ch-item {
+      padding: 11px 13px;
+      border-radius: 13px;
+      background: var(--surface-soft);
+      border: 1px solid var(--edge-soft);
+      border-left: 4px solid var(--ink-c);
+      display: grid;
+      gap: 6px;
+    }
+    .dash-ch-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .dash-ch-top strong {
+      font-size: 14px;
+      color: var(--ink-strong);
+    }
+    .dash-bars {
+      display: grid;
+      gap: 5px;
+    }
+    .dash-bar-row {
+      display: grid;
+      grid-template-columns: 68px 1fr auto;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--sub);
+      font-variant-numeric: tabular-nums;
+    }
+    .dash-track {
+      height: 8px;
+      border-radius: 99px;
+      background: var(--edge);
+      overflow: hidden;
+      display: flex;
+    }
+    .dash-track i {
+      display: block;
+      height: 100%;
+      transition: width .45s ease;
+    }
+    .dash-track .seg-ok { background: linear-gradient(90deg, #10b981, #059669); }
+    .dash-track .seg-bad { background: var(--red); }
+    .dash-track .seg-ch { background: var(--ink-c); }
+    .dash-chart svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .dash-empty {
+      padding: 24px 16px;
+      text-align: center;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      border: 1px dashed var(--edge);
+      display: grid;
+      gap: 10px;
+      justify-items: center;
+    }
+    .dash-empty svg {
+      width: 64px;
+      height: 64px;
+      color: var(--blue);
+      opacity: .78;
+    }
+    .dash-fmt-list {
+      display: grid;
+      gap: 13px;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--edge);
+    }
+    .dash-fmt-row {
+      display: grid;
+      gap: 6px;
+    }
+    .dash-fmt-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 13.5px;
+    }
+    .dash-matrix {
+      display: grid;
+      gap: 10px;
+    }
+    .dash-matrix-row {
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      align-items: center;
+      gap: 10px;
+    }
+    .dash-matrix-lbl {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--sub);
+    }
+    .dash-tiles {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .dash-tile {
+      padding: 8px 6px;
+      border-radius: 11px;
+      border: 1px solid var(--edge);
+      background: var(--surface-soft);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: .16s;
+    }
+    .dash-tile:hover {
+      border-color: var(--blue);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+    .dash-tile small {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .dash-tile b {
+      font-size: 13.5px;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+    }
+    .dash-tile.hi { background: var(--green-bg); border-color: var(--green-edge); }
+    .dash-tile.hi b { color: var(--green); }
+    .dash-tile.mid { background: var(--blue-soft); border-color: var(--blue); }
+    .dash-tile.mid b { color: var(--blue); }
+    .dash-tile.lo { background: var(--red-bg); border-color: var(--red-edge); }
+    .dash-tile.lo b { color: var(--red); }
+    .dash-grades {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .dash-grade-card {
+      border: 1px solid var(--edge);
+      background: var(--surface-soft);
+      border-radius: 14px;
+      padding: 12px 14px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      transition: .16s;
+    }
+    .dash-grade-card:hover {
+      border-color: var(--blue);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+    .dash-grade-card.active {
+      border: 2px solid var(--blue);
+      background: var(--blue-soft);
+    }
+    .dash-mini-ring {
+      position: relative;
+      width: 54px;
+      height: 54px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+    }
+    .dash-mini-ring svg {
+      width: 54px;
+      height: 54px;
+      display: block;
+    }
+    .dash-mini-ring b {
+      position: absolute;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--ink-strong);
+      font-variant-numeric: tabular-nums;
+    }
+    .dash-grade-info {
+      flex: 1;
+      min-width: 0;
+      display: grid;
+      gap: 4px;
+    }
+    .score-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 11px;
+      border-radius: 99px;
+      font-size: 14px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .score-pill.hi { background: var(--green-bg); color: var(--green); }
+    .score-pill.mid { background: var(--blue-soft); color: var(--blue); }
+    .score-pill.lo { background: var(--red-bg); color: var(--red); }
+    .badge.ok { background: var(--green-bg); color: var(--green); }
+    .badge.warn { background: var(--amber-bg); color: var(--amber); }
+    @media (prefers-reduced-motion: no-preference) {
+      @keyframes dashArcIn { from { opacity: .4; } to { opacity: 1; } }
+      .dash-banner { animation: dashArcIn .35s ease; }
+    }
+
     /* Responsive */
     @media (max-width: 1050px) {
       nav { gap: 14px; }
@@ -1580,6 +2119,9 @@
       .box { padding: 20px; }
     }
     @media (max-width: 920px) {
+      .dash-kpis-4 { grid-template-columns: repeat(2, 1fr); }
+      .dash-medals { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .dash-grid { grid-template-columns: 1fr; }
       .cards { grid-template-columns: repeat(2, 1fr); }
       .quick-bar { grid-template-columns: 1fr; }
       .hero { padding: 30px; }
@@ -1644,6 +2186,11 @@
       .box { padding: 16px; }
       .opt { padding: 10px 12px; gap: 10px; min-height: 50px; }
       .opt b { min-width: 30px; line-height: 30px; }
+      .dash-banner { grid-template-columns: 1fr; justify-items: center; text-align: center; padding: 20px 16px; }
+      .dash-hero-top { justify-content: center; }
+      .dash-medals { grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+      .dash-kpis-4 { grid-template-columns: 1fr 1fr; }
+      .dash-matrix-row { grid-template-columns: 1fr; gap: 6px; }
       .kbd-hint { display: none; }
     }
     @media (max-width: 540px) {
@@ -2937,19 +3484,28 @@ function taoMoPhong10(h) {
         // Trái: tháp thả rơi & ảnh hoạt nghiệm
         const yTop = 26, yGnd = 180, span = yGnd - yTop;
         const yOfH = hh => clamp(yGnd - (hh / 80) * span, yTop, yGnd);
-        net(36, yGnd, 224, yGnd, mo, 3);
+        // Mặt đất có gạch chéo nền
+        hop(32, yGnd, 198, 7, C.nenThanh, 3);
+        net(32, yGnd, 230, yGnd, mo, 2.5);
+        for (let gx0 = 40; gx0 <= 220; gx0 += 14) net(gx0, yGnd + 1, gx0 - 6, yGnd + 7, nhat, 1.1);
+        // Trụ đo độ cao bằng thép chia vạch
+        hop(61, yTop, 6, yGnd - yTop, C.nenThanh, 2);
         net(64, yTop, 64, yGnd, mo, 2);
-        for (let hm = 0; hm <= 80; hm += 20) {
+        for (let hm = 0; hm <= 80; hm += 10) {
           const yy = yOfH(hm);
-          net(58, yy, 70, yy, mo, 1.5);
-          chu(`${hm}m`, 38, yy, mo, "center", 11);
+          const lon = hm % 20 === 0;
+          net(lon ? 57 : 61, yy, lon ? 71 : 67, yy, mo, lon ? 1.5 : 1);
+          if (lon) chu(`${hm}m`, 38, yy, mo, "center", 11);
         }
         const yStart = yOfH(h0);
-        net(64, yStart, 160, yStart, nhat, 1.5, true);
-        // Dấu vết hoạt nghiệm mỗi 0.5s
+        // Tay kẹp thả vật trên trụ
+        hop(64, yStart - 3, 76, 5, mo, 2);
+        net(64, yStart, 160, yStart, nhat, 1.2, true);
+        // Dấu vết hoạt nghiệm mỗi 0.5s (mờ dần như ảnh phơi sáng)
         for (let ts = 0; ts < tFall; ts += 0.5) {
           const hs = max(0, h0 - 0.5 * g * ts * ts);
-          cham(140, yOfH(hs), 4.5, nhat);
+          const alpha = (0.2 + 0.45 * (ts / max(0.5, tFall))).toFixed(2);
+          cham(140, yOfH(hs), 5.5, `rgba(32,95,223,${alpha})`);
         }
         const yBall = yOfH(hCon);
         cham(140, yBall, 9, xanh);
@@ -7873,10 +8429,18 @@ function taoMoPhong12(h) {
       ve([V, T], t = 0) {
         const pV = 6 * (T / 300); // atm·L (ở T = 300 K, pV = 6)
         const p = pV / V;
-        // Xi-lanh nằm ngang bên trái
+        // Xi-lanh thủy tinh nằm ngang bên trái có vạch chia & ron cao su pit-tông
         const cx = 20, cy = 44, maxW = 160, ch = 92;
         const cavW = 16 + (V / 8) * (maxW - 16);
+        hop(cx, cy, maxW + 18, ch, C.nenThanh, 4);
         hop(cx, cy, cavW, ch, C.nenDay, 4);
+        // Dải ánh sáng phản chiếu dọc thân xi-lanh thủy tinh
+        hop(cx + 3, cy + 5, maxW + 12, 8, "rgba(255,255,255,0.22)", 3);
+        for (let vl = 2; vl <= 8; vl += 2) {
+          const vx = cx + 16 + (vl / 8) * (maxW - 16);
+          net(vx, cy, vx, cy + 7, C.mo, 1.2);
+          net(vx, cy + ch - 7, vx, cy + ch, C.mo, 1.2);
+        }
         net(cx, cy, cx + maxW + 18, cy, C.muc, 2.8);
         net(cx, cy + ch, cx + maxW + 18, cy + ch, C.muc, 2.8);
         net(cx, cy, cx, cy + ch, C.muc, 2.8);
@@ -7890,10 +8454,13 @@ function taoMoPhong12(h) {
           const py = cy + 8 + pingPong(y0 + spd * sin(ang) * t, ch - 16);
           cham(px, py, 3.6, C.xanh);
         }
-        // Pit-tông
+        // Pit-tông kim loại có 2 ron đệm & tay cầm
         const pxEnd = cx + cavW;
-        hop(pxEnd, cy + 2, 12, ch - 4, C.cam, 3);
-        hop(pxEnd + 12, cy + ch / 2 - 4, max(8, 214 - pxEnd - 12), 8, C.mo, 2);
+        hop(pxEnd, cy + 2, 13, ch - 4, C.cam, 3);
+        net(pxEnd + 3, cy + 3, pxEnd + 3, cy + ch - 3, C.muc, 2);
+        net(pxEnd + 10, cy + 3, pxEnd + 10, cy + ch - 3, C.muc, 2);
+        hop(pxEnd + 13, cy + ch / 2 - 4, max(8, 214 - pxEnd - 13), 8, C.mo, 2);
+        hop(212, cy + ch / 2 - 14, 6, 28, C.muc, 3);
         chu(`V = ${soDo(V)} L`, cx + maxW / 2, 24, C.muc, "center", 13);
         chu(`p = ${soDo(p)} atm`, cx + maxW / 2, 162, C.doTham, "center", 14);
         chu(`pV = ${soDo(pV)} atm·L`, cx + maxW / 2, 186, C.luc, "center", 12);
@@ -15545,7 +16112,7 @@ const nganHangTraLoiNgan12 = [
       <div class="quick-bar">
         <a class="quick-card c0" href="#congthuc"><span class="square">${icon("formula")}</span><div><strong>Tờ tóm tắt công thức</strong><small>Đầy đủ 24 bài · Hỗ trợ in A4</small></div></a>
         <a class="quick-card c1" href="#tienich"><span class="square">${icon("tools")}</span><div><strong>Hằng số & Đổi đơn vị</strong><small>Tra cứu nhanh k, e, c, g, kWh…</small></div></a>
-        <a class="quick-card c2" href="#tienich/tiendo"><span class="square">${icon("quiz")}</span><div><strong>Tiến độ & Sao lưu</strong><small>Lịch sử thi thử · Xuất/Nhập JSON</small></div></a>
+        <a class="quick-card c2" href="#tienich/tiendo"><span class="square">${icon("quiz")}</span><div><strong>Tiến độ học tập</strong><small>Biểu đồ điểm số · Tổng quan 3 lớp</small></div></a>
       </div>
       <div class="bar">
         <h2>${xong && conLai.length ? "Ôn tập tiếp" : "Bài học gợi ý"}</h2>
@@ -15615,6 +16182,20 @@ const nganHangTraLoiNgan12 = [
     capNhatMau();
     const tau = 2 * Math.PI;
     const {cos, sin, abs, sqrt, exp} = Math;
+    // Pha sáng / tối cho màu hex để tạo hiệu ứng ánh sáng 3D chân thực
+    function phaMau(mau, heSo) {
+      if (typeof mau !== "string" || mau[0] !== "#" || mau.length !== 7) return mau;
+      const r = parseInt(mau.slice(1, 3), 16), g = parseInt(mau.slice(3, 5), 16), b = parseInt(mau.slice(5, 7), 16);
+      const k = Math.max(-1, Math.min(1, heSo));
+      const mix = c => Math.round(k >= 0 ? c + (255 - c) * k : c * (1 + k));
+      return `rgb(${mix(r)},${mix(g)},${mix(b)})`;
+    }
+    function laMauVatThe(mau) {
+      if (typeof mau !== "string" || mau[0] !== "#" || mau.length !== 7) return false;
+      const thap = mau.toLowerCase();
+      return thap !== "#ffffff" && thap !== "#0d192f" && thap !== "#0d1b34" && thap !== "#1e355b" && thap !== "#d6fff2" &&
+        mau !== nenThanh && mau !== nenDay && mau !== nenCham && mau !== nenPin && mau !== nhat;
+    }
     function net(x, y, u, v, mau = nhat, day = 1.6, dut = false) {
       ctx.beginPath();
       ctx.strokeStyle = mau;
@@ -15627,17 +16208,74 @@ const nganHangTraLoiNgan12 = [
     function hop(x, y, w, h, mau, r = 4) {
       if (w < 0) { x += w; w = -w; }
       if (h < 0) { y += h; h = -h; }
-      ctx.fillStyle = mau;
+      const co3D = w >= 12 && h >= 10 && laMauVatThe(mau);
+      ctx.save();
+      if (co3D) {
+        const g = ctx.createLinearGradient(x, y, x, y + h);
+        if (g && g.addColorStop) {
+          g.addColorStop(0, phaMau(mau, 0.24));
+          g.addColorStop(0.45, mau);
+          g.addColorStop(1, phaMau(mau, -0.18));
+          ctx.fillStyle = g;
+        } else ctx.fillStyle = mau;
+        ctx.shadowColor = C.toi ? "rgba(0,0,0,0.38)" : "rgba(15,35,72,0.14)";
+        ctx.shadowBlur = 5;
+        ctx.shadowOffsetY = 2;
+      } else {
+        ctx.fillStyle = mau;
+      }
       ctx.beginPath();
       if (ctx.roundRect) ctx.roundRect(x, y, w, h, r);
       else ctx.rect(x, y, w, h);
       ctx.fill();
+      if (co3D) {
+        ctx.shadowColor = "transparent";
+        ctx.shadowBlur = 0;
+        ctx.shadowOffsetY = 0;
+        ctx.strokeStyle = "rgba(255,255,255,0.28)";
+        ctx.lineWidth = 0.9;
+        ctx.setLineDash([]);
+        ctx.stroke();
+      }
+      ctx.restore();
     }
     function cham(x, y, r, mau) {
-      ctx.fillStyle = mau;
+      if (r <= 0) return;
+      const vatThe = laMauVatThe(mau);
+      ctx.save();
+      if (r >= 5.5 && vatThe) {
+        const g = ctx.createRadialGradient(x - 0.32 * r, y - 0.32 * r, r * 0.1, x, y, r);
+        if (g && g.addColorStop) {
+          g.addColorStop(0, phaMau(mau, 0.72));
+          g.addColorStop(0.4, mau);
+          g.addColorStop(1, phaMau(mau, -0.34));
+          ctx.fillStyle = g;
+        } else ctx.fillStyle = mau;
+        ctx.shadowColor = C.toi ? "rgba(0,0,0,0.42)" : "rgba(15,35,72,0.18)";
+        ctx.shadowBlur = 5;
+        ctx.shadowOffsetY = 1.8;
+      } else if (r >= 3 && vatThe) {
+        const g = ctx.createRadialGradient(x - 0.25 * r, y - 0.25 * r, r * 0.08, x, y, r);
+        if (g && g.addColorStop) {
+          g.addColorStop(0, phaMau(mau, 0.52));
+          g.addColorStop(1, mau);
+          ctx.fillStyle = g;
+        } else ctx.fillStyle = mau;
+      } else {
+        ctx.fillStyle = mau;
+      }
       ctx.beginPath();
       ctx.arc(x, y, r, 0, tau);
       ctx.fill();
+      if (r >= 7 && vatThe) {
+        ctx.shadowColor = "transparent";
+        ctx.shadowBlur = 0;
+        ctx.shadowOffsetY = 0;
+        ctx.strokeStyle = "rgba(255,255,255,0.24)";
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+      }
+      ctx.restore();
     }
     function vong(x, y, r, mau, day = 2.5) {
       ctx.strokeStyle = mau;
@@ -15678,19 +16316,48 @@ const nganHangTraLoiNgan12 = [
     }
     const soToan = n => soDo(n).replace(",", "{,}");
     function muiTen(x, y, u, v, mau = muc, day = 2.5) {
-      const goc = Math.atan2(v - y, u - x);
-      const dai = Math.min(11, Math.hypot(v - y, u - x) * 0.6);
+      const len = Math.hypot(u - x, v - y);
+      const dai = Math.min(11.5, len * 0.55);
       if (dai < 1) return;
-      net(x, y, u, v, mau, day);
-      for (const a of [goc - 0.5, goc + 0.5]) net(u, v, u - dai * cos(a), v - dai * sin(a), mau, day);
+      const goc = Math.atan2(v - y, u - x);
+      const cG = cos(goc), sG = sin(goc);
+      net(x, y, u - dai * 0.65 * cG, v - dai * 0.65 * sG, mau, day);
+      ctx.save();
+      ctx.fillStyle = mau;
+      ctx.beginPath();
+      ctx.moveTo(u, v);
+      ctx.lineTo(u - dai * cos(goc - 0.42), v - dai * sin(goc - 0.42));
+      ctx.lineTo(u - dai * cos(goc + 0.42), v - dai * sin(goc + 0.42));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
     }
     function duong(x, w, ham, mau, dut = false) {
+      const steps = Math.max(1, Math.round(w * 2));
+      const vePath = () => {
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          const px = x + t * w, py = ham(t);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      };
+      ctx.save();
+      if (!dut) {
+        ctx.strokeStyle = mau;
+        ctx.lineWidth = 6;
+        ctx.globalAlpha = 0.14;
+        ctx.setLineDash([]);
+        vePath();
+        ctx.globalAlpha = 1;
+      }
       ctx.strokeStyle = mau;
-      ctx.lineWidth = dut ? 1.8 : 2.8;
+      ctx.lineWidth = dut ? 1.8 : 2.6;
       ctx.setLineDash(dut ? [5, 5] : []);
-      ctx.beginPath();
-      for (let i = 0; i <= w; i++) ctx.lineTo(x + i, ham(i / w));
-      ctx.stroke();
+      vePath();
+      ctx.restore();
     }
     function doDai(x, u, y, ten, mau = mo) {
       net(x, y, u, y, mau);
@@ -15699,26 +16366,87 @@ const nganHangTraLoiNgan12 = [
     }
     function thanh(x, y, w, tiLe, mau) {
       hop(x, y, w, 13, nenThanh, 6);
-      if (tiLe > 0) hop(x, y, w * tiLe, 13, mau, 6);
+      if (tiLe > 0) {
+        const fw = Math.max(4, w * Math.min(1, tiLe));
+        ctx.save();
+        const g = ctx.createLinearGradient(x, y, x + fw, y);
+        if (g && g.addColorStop && laMauVatThe(mau)) {
+          g.addColorStop(0, phaMau(mau, -0.08));
+          g.addColorStop(1, phaMau(mau, 0.2));
+          ctx.fillStyle = g;
+        } else ctx.fillStyle = mau;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(x, y, fw, 13, 6);
+        else ctx.rect(x, y, fw, 13);
+        ctx.fill();
+        ctx.restore();
+      }
     }
     function loXo(dx) {
       const x = 260 + dx;
-      net(260, 12, 260, 75, nhat, 2, true);
-      net(28, 60, 492, 60, mo, 2);
-      hop(24, 15, 8, 47, mo);
-      net(32, 40, 44, 40, mo, 3);
-      const buoc = (x - 65) / 20;
-      for (let i = 0; i < 20; i++) {
-        net(44 + i * buoc, i ? (i % 2 ? 31 : 49) : 40, 44 + (i + 1) * buoc, i === 19 ? 40 : (i % 2 ? 49 : 31), mo, 2.6);
+      // Đường cân bằng O và ray trượt có vạch chia milimét
+      net(260, 12, 260, 75, nhat, 1.8, true);
+      hop(28, 60, 464, 5, nenThanh, 2.5);
+      net(28, 60, 492, 60, mo, 1.8);
+      for (let rx = 60; rx <= 460; rx += 20) {
+        net(rx, 61, rx, rx === 260 ? 67 : 64.5, mo, rx === 260 ? 1.6 : 1);
       }
+      // Giá cố định bằng thép gạch chéo
+      hop(22, 15, 10, 48, mo, 3);
+      for (let hy = 20; hy <= 56; hy += 9) net(23, hy + 4, 31, hy - 2, nhat, 1.1);
+      net(32, 40, 44, 40, mo, 3);
+      // Lò xo xoắn ốc 3D hai lớp sáng/tối
+      const nVong = 11;
+      const xStart = 44, xEnd = x - 24;
+      const span = Math.max(12, xEnd - xStart);
+      const step = span / nVong;
+      const amp = 10.5;
+      // Lớp phía sau (tối hơn)
+      ctx.save();
+      ctx.strokeStyle = C.toi ? "#5b7196" : "#647a99";
+      ctx.lineWidth = 2.6;
+      ctx.setLineDash([]);
+      for (let i = 0; i < nVong; i++) {
+        const a0 = xStart + i * step;
+        net(a0 + step * 0.25, 40 - amp, a0 + step * 0.75, 40 + amp, ctx.strokeStyle, 2.5);
+      }
+      // Lớp phía trước (ánh kim sáng hơn)
+      const mauTruoc = C.toi ? "#b2c8eb" : "#3a5478";
+      net(xStart, 40, xStart + step * 0.25, 40 - amp, mauTruoc, 2.8);
+      for (let i = 0; i < nVong - 1; i++) {
+        const a0 = xStart + i * step;
+        net(a0 + step * 0.75, 40 + amp, a0 + step * 1.25, 40 - amp, mauTruoc, 2.9);
+      }
+      net(xStart + (nVong - 1) * step + step * 0.75, 40 + amp, xEnd, 40, mauTruoc, 2.8);
+      ctx.restore();
+      net(xEnd, 40, x - 21, 40, mo, 3);
+      // Khối vật 3D với chốt nối & chấm tâm
       hop(x - 22, 20, 44, 39, xanh, 8);
       cham(x, 40, 5, "white");
+      cham(x, 40, 2.2, xanh);
       chu("O", 260, 82, mo);
       muiTen(443, 79, 488, 79, mo);
       chu("x", 430, 78, mo);
     }
     function dienTich(x, y, q, r = 21) {
-      cham(x, y, r, q > 0 ? doTham : q < 0 ? xanh : mo);
+      const mau = q > 0 ? doTham : q < 0 ? xanh : mo;
+      if (q !== 0) {
+        const rHalo = Math.min(r * 1.48, x - 1, 519 - x, y - 1, 205 - y);
+        if (rHalo > r + 1) {
+          ctx.save();
+          const g = ctx.createRadialGradient(x, y, r * 0.7, x, y, rHalo);
+          if (g && g.addColorStop) {
+            g.addColorStop(0, q > 0 ? "rgba(214,61,83,0.28)" : "rgba(32,95,223,0.28)");
+            g.addColorStop(1, "rgba(0,0,0,0)");
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(x, y, rHalo, 0, tau);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+      }
+      cham(x, y, r, mau);
       chu(q > 0 ? "+" : q < 0 ? "−" : "0", x, y + 1, "white", "center", r * 1.25);
     }
     const bienDo = ["Biên độ A", "cm", 1, 8, 0.5, 4];
@@ -15987,11 +16715,14 @@ const nganHangTraLoiNgan12 = [
           if (cheDo === 0) {
             const i = L * D / a / 1000;
             const hue = Math.max(0, 270 - (L - 400) * 1.14);
-            hop(14, 48, 492, 90, "#0d192f", 9);
+            hop(14, 48, 492, 90, "#0b1426", 10);
             for (let j = -240; j < 240; j++) {
-              const cuongDo = cos(Math.PI * j / (40 * i)) ** 2;
-              hop(260 + j, 54, 1.1, 78, `hsl(${hue} 100% 56% / ${cuongDo})`, 0);
+              const env = exp(-(j * j) / (2 * 185 * 185));
+              const cuongDo = (cos(Math.PI * j / (40 * i)) ** 2) * (0.45 + 0.55 * env);
+              hop(260 + j, 54, 1.25, 78, `hsl(${hue} 100% ${52 + 22 * cuongDo}% / ${cuongDo})`, 0);
             }
+            // Vạch quang tâm nổi nhẹ & khung kính màn hứng
+            net(260, 52, 260, 134, "rgba(255,255,255,0.22)", 1, true);
             for (let j = -6; j <= 6; j++) {
               net(260 + 40 * j, 139, 260 + 40 * j, j % 2 ? 146 : 153, mo);
               if (!(j % 2)) chu(j, 260 + 40 * j, 168, mo);
@@ -16425,25 +17156,57 @@ const nganHangTraLoiNgan12 = [
         ve([U, I, t]) {
           const P = U * I, A = P * t / 1000;
           const sang = t ? Math.pow(P / 1100, 0.35) : 0;
-          if (sang) {
+          // Quầng sáng tỏa ấm quanh bóng đèn
+          if (sang > 0) {
+            const rGlow = Math.min(76, 48 + 28 * sang);
+            ctx.save();
+            const gGlow = ctx.createRadialGradient(109, 79, 28, 109, 79, rGlow);
+            if (gGlow && gGlow.addColorStop) {
+              gGlow.addColorStop(0, `rgba(255, 204, 51, ${(0.45 * sang).toFixed(2)})`);
+              gGlow.addColorStop(1, "rgba(255, 204, 51, 0)");
+              ctx.fillStyle = gGlow;
+              ctx.beginPath();
+              ctx.arc(109, 79, rGlow, 0, tau);
+              ctx.fill();
+            }
+            ctx.restore();
             for (let j = 0; j < 10; j++) {
               const a = (j + 3) * tau / 12;
-              net(109 + 53 * sin(a), 79 + 53 * cos(a), 109 + (57 + 16 * sang) * sin(a), 79 + (57 + 16 * sang) * cos(a), cam, 3);
+              net(109 + 51 * sin(a), 79 + 51 * cos(a), 109 + (55 + 16 * sang) * sin(a), 79 + (55 + 16 * sang) * cos(a), cam, 2.6);
             }
           }
+          // Bầu thủy tinh bóng đèn với điểm phản chiếu
           cham(109, 79, 44, mo);
-          cham(109, 79, 41, t ? `hsl(45 100% ${90 - 37 * sang}%)` : nenCham);
+          ctx.save();
+          const gBulb = ctx.createRadialGradient(97, 65, 6, 109, 79, 41);
+          if (gBulb && gBulb.addColorStop) {
+            gBulb.addColorStop(0, t ? "#fffdf0" : "#ffffff");
+            gBulb.addColorStop(0.55, t ? `hsl(46 100% ${88 - 34 * sang}%)` : nenCham);
+            gBulb.addColorStop(1, t ? `hsl(38 96% ${72 - 26 * sang}%)` : nhat);
+            ctx.fillStyle = gBulb;
+          } else ctx.fillStyle = t ? `hsl(45 100% ${90 - 37 * sang}%)` : nenCham;
+          ctx.beginPath();
+          ctx.arc(109, 79, 41, 0, tau);
+          ctx.fill();
+          ctx.restore();
+          // Dây tóc vonfram xoắn nóng sáng
           for (const k of [-1, 1]) {
-            net(109, 82, 109 + 15 * k, 70, cam, 3);
-            net(109 + 15 * k, 70, 109 + 7 * k, 123, cam, 3);
+            net(109 + 6 * k, 114, 109 + 14 * k, 74, mo, 2);
           }
-          hop(86, 114, 46, 31, muc, 7);
-          net(91, 126, 127, 126, nhat, 3);
+          for (let i = 0; i < 6; i++) {
+            const fx1 = 95 + i * 4.6, fx2 = fx1 + 4.6;
+            net(fx1, i % 2 ? 78 : 70, fx2, i % 2 ? 70 : 78, t ? "#ff6a00" : cam, t ? 2.8 : 2);
+          }
+          // Đui đèn ren kim loại
+          hop(86, 115, 46, 30, muc, 7);
+          for (const ry of [122, 129, 136]) net(91, ry, 127, ry, nhat, 2);
           chu(`${soDo(P)} W`, 109, 171);
-          hop(210, 40, 277, 121, "#1e355b", 13);
-          chu("ĐIỆN NĂNG", 348, 65, "white");
-          hop(225, 85, 247, 58, "#d6fff2", 7);
-          chu(`${soDo(A)} kWh`, 348, 116, "#005b51", "center", 26);
+          // Công tơ điện màn hình LCD có viền sáng
+          hop(210, 38, 277, 124, "#1e355b", 14);
+          chu("CÔNG TƠ ĐIỆN NĂNG", 348, 62, "#cfe1ff", "center", 13);
+          hop(225, 82, 247, 60, "#d6fff2", 8);
+          net(232, 90, 290, 90, "rgba(255,255,255,0.65)", 3);
+          chu(`${soDo(A)} kWh`, 348, 114, "#005b51", "center", 26);
           return [["Công suất $P$", P, "W"], [String.raw`Điện năng ($\mathrm{kWh}$)`, A, "kWh"], [String.raw`Điện năng ($\mathrm{kJ}$)`, P * t * 3.6, "kJ"], ["Tiền điện (~2.000đ)", Math.round(A * 2000), "đ"]];
         },
         thu: String.raw`Giữ công suất $20\,\mathrm{W}$ và tăng thời gian dùng từ 5 giờ lên 10 giờ. Công tơ thay đổi thế nào?`,
@@ -16528,6 +17291,8 @@ const nganHangTraLoiNgan12 = [
           </svg>Thí nghiệm ảo
         </h3>
         <div class="lab-actions">
+          <button class="lab-grid" aria-pressed="true" title="Bật/tắt lưới tọa độ phòng thí nghiệm">Lưới</button>
+          <button class="lab-snap" title="Lưu ảnh mô phỏng PNG độ phân giải cao">Lưu ảnh</button>
           <button class="lab-zoom" aria-pressed="false">Phóng to</button>
           <button class="lab-reset">Đặt lại</button>
         </div>
@@ -16539,6 +17304,9 @@ const nganHangTraLoiNgan12 = [
           <div class="lab-actions">
             <button class="lab-run">▶ Chạy</button>
             <button class="lab-step" aria-label="Tiến thêm ${soDo(tn.buoc)} ${donVi}">+${soDo(tn.buoc)} ${donVi}</button>
+            <div class="lab-speed" role="group" aria-label="Tốc độ mô phỏng">
+              ${[0.25, 0.5, 1, 2].map(v => `<button type="button" data-spd="${v}" aria-pressed="${v === 1}">${soDo(v)}×</button>`).join("")}
+            </div>
           </div>
           <span></span>
         </div>` : ""}
@@ -16559,10 +17327,13 @@ const nganHangTraLoiNgan12 = [
     const nutChay = lab.querySelector(".lab-run");
     const dongHo = lab.querySelector(".lab-time span");
     const dieuKhien = lab.querySelectorAll("input,select");
-    let t = 0, chay = false, khung = 0, moc = null, nhanCu = "";
+    let t = 0, chay = false, khung = 0, moc = null, nhanCu = "", heSoTocDo = 1, hienLuoi = true;
     const gioiHan = () => tn.ketThuc ? tn.ketThuc(giaTri) : Infinity;
     const khungHinh = lab.querySelector(".lab-viewport");
     const phongTo = lab.querySelector(".lab-zoom");
+    const nutLuoi = lab.querySelector(".lab-grid");
+    const nutChup = lab.querySelector(".lab-snap");
+    const cacNutTocDo = lab.querySelectorAll(".lab-speed button");
     phongTo.onclick = () => {
       const lon = khungHinh.classList.toggle("zoomed");
       phongTo.textContent = lon ? "Thu nhỏ" : "Phóng to";
@@ -16571,6 +17342,51 @@ const nganHangTraLoiNgan12 = [
       khungHinh.scrollLeft = (khungHinh.scrollWidth - khungHinh.clientWidth) / 2;
       doiKichThuoc();
     };
+    if (nutLuoi) {
+      nutLuoi.onclick = () => {
+        hienLuoi = !hienLuoi;
+        nutLuoi.setAttribute("aria-pressed", String(hienLuoi));
+        veLai();
+      };
+    }
+    if (nutChup) {
+      nutChup.onclick = () => {
+        try {
+          const a = document.createElement("a");
+          a.href = canvas.toDataURL("image/png");
+          a.download = `thi-nghiem-${ma.toLowerCase()}.png`;
+          a.click();
+        } catch {}
+      };
+    }
+    cacNutTocDo.forEach(btn => {
+      btn.onclick = () => {
+        heSoTocDo = Number(btn.dataset.spd) || 1;
+        cacNutTocDo.forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+      };
+    });
+    function veNenStudio() {
+      const toi = document.documentElement.dataset.theme === "dark";
+      ctx.save();
+      ctx.fillStyle = toi ? "#0f192d" : "#f7faff";
+      ctx.fillRect(0, 0, 520, 206);
+      const g = ctx.createRadialGradient(260, 88, 18, 260, 103, 300);
+      if (g && g.addColorStop) {
+        g.addColorStop(0, toi ? "rgba(91,147,255,0.08)" : "rgba(34,96,232,0.045)");
+        g.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 520, 206);
+      }
+      if (hienLuoi) {
+        ctx.fillStyle = toi ? "rgba(150,174,207,0.12)" : "rgba(33,62,102,0.09)";
+        for (let gx = 20; gx <= 500; gx += 20) {
+          for (let gy = 18; gy <= 194; gy += 20) {
+            ctx.fillRect(gx - 0.6, gy - 0.6, 1.2, 1.2);
+          }
+        }
+      }
+      ctx.restore();
+    }
     function capNhatCheDo() {
       const an = tn.anDieuKhien?.(giaTri) || [];
       dieuKhien.forEach((nut, i) => nut.closest("label").hidden = an.includes(i));
@@ -16579,6 +17395,7 @@ const nganHangTraLoiNgan12 = [
     function veLai() {
       if (tn._capNhatMau) tn._capNhatMau();
       ctx.clearRect(0, 0, 520, 206);
+      veNenStudio();
       const ds = tn.ve(giaTri, t);
       const khoaNhan = ds.map(([ten]) => ten).join("|");
       if (khoaNhan !== nhanCu) {
@@ -16598,11 +17415,14 @@ const nganHangTraLoiNgan12 = [
       }
     }
     function doiKichThuoc() {
-      const tiLe = Math.max(1, (canvas.clientWidth || 520) * (window.devicePixelRatio || 1) / 520);
+      const dpr = Math.max(2, window.devicePixelRatio || 1);
+      const tiLe = Math.min(4, Math.max(2, (canvas.clientWidth || 520) * dpr / 520));
       canvas.width = Math.round(520 * tiLe);
       canvas.height = Math.round(206 * tiLe);
       ctx.setTransform(tiLe, 0, 0, tiLe, 0, 0);
       ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.imageSmoothingEnabled = true;
       veLai();
     }
     function capNhatNut(nut, i) {
@@ -16628,7 +17448,7 @@ const nganHangTraLoiNgan12 = [
       };
     });
     function tienThoiGian(now) {
-      if (moc !== null) t = Math.min(gioiHan(), t + (now - moc) / 1000 * (tn.tocDo || 1));
+      if (moc !== null) t = Math.min(gioiHan(), t + (now - moc) / 1000 * (tn.tocDo || 1) * heSoTocDo);
       moc = now;
       if (t >= gioiHan()) batTat(false);
       veLai();
@@ -16656,6 +17476,8 @@ const nganHangTraLoiNgan12 = [
     lab.querySelector(".lab-reset").onclick = () => {
       batTat(false);
       t = 0;
+      heSoTocDo = 1;
+      cacNutTocDo.forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.spd) === 1)));
       dieuKhien.forEach((nut, i) => {
         giaTri[i] = macDinh[i];
         capNhatNut(nut, i);
@@ -17868,7 +18690,7 @@ const nganHangTraLoiNgan12 = [
       <div class="filter-tabs">
         <a class="${tabTienIch === "hangso" ? "on" : ""}" href="#tienich/hangso">Bảng hằng số Vật lý ${lop}</a>
         <a class="${tabTienIch === "donvi" ? "on" : ""}" href="#tienich/donvi">Bộ chuyển đổi đơn vị</a>
-        <a class="${tabTienIch === "tiendo" ? "on" : ""}" href="#tienich/tiendo">Tiến độ &amp; Sao lưu</a>
+        <a class="${tabTienIch === "tiendo" ? "on" : ""}" href="#tienich/tiendo">Tiến độ học tập</a>
       </div>`;
 
     let bodyHtml = "";
@@ -17899,41 +18721,495 @@ const nganHangTraLoiNgan12 = [
           <div id="convOut" class="conv-results"></div>
         </div>`;
     } else {
-      const soMCQ = Object.keys(traLoi).length;
-      const soDS = Object.keys(traLoiDS).length;
-      const soTLN = Object.keys(traLoiTLN).length;
-      const soDe45 = Object.keys(ketQuaDeThi).filter(k => kyThi45.some(ky => k.startsWith(ky.ma + "-"))).length;
-      bodyHtml = `
-        <div class="score-cards">
-          <div class="score-card"><small>Bài học hoàn thành</small><strong>${daHoc.size}/${baiHoc.length}</strong></div>
-          <div class="score-card"><small>Đề 45p theo kì</small><strong>${soDe45}/${tongSoDeKyThi}</strong></div>
-          <div class="score-card"><small>Phần I đã làm</small><strong>${soMCQ}/${tongMCQ}</strong></div>
-          <div class="score-card"><small>Phần II đã làm</small><strong>${soDS}/${tongDS}</strong></div>
-          <div class="score-card"><small>Phần III đã làm</small><strong>${soTLN}/${tongTLN}</strong></div>
-        </div>
-        <div class="box" style="margin-top:14px">
-          <h3>Sao lưu &amp; Đặt lại dữ liệu</h3>
-          <p class="muted" style="margin:6px 0 14px">Tệp JSON lưu tiến độ cả ba lớp. Bản sao lưu cũ chỉ khôi phục lớp 11. Các nút xóa và đặt lại chỉ áp dụng cho lớp ${lop}.</p>
-          <div class="nut-on-tap">
-            <button class="btn" onclick="xuatTienDo()">Xuất tiến độ (.json)</button>
-            <button class="light" onclick="$('#importFile').click()">Nhập tiến độ (.json)</button>
-            <input id="importFile" type="file" accept="application/json,.json" style="display:none" onchange="nhapTienDo(this)">
-            <button class="light" style="color:var(--red)" onclick="datLaiTienDo('tracnghiem')">Xóa tiến độ trắc nghiệm</button>
-            <button class="light" style="color:var(--red)" onclick="datLaiTienDo('tatca')">Đặt lại lớp ${lop}</button>
-          </div>
-          <div id="ioMsg" class="muted" style="margin-top:10px"></div>
-        </div>
-        ${lichSuThi.length ? `
-          <div class="bar"><h3>Lịch sử thi thử (${lichSuThi.length} lần)</h3></div>
-          <div class="list">${lichSuThi.map(r => `
-            <div class="row c0">
-              <div style="flex:1"><strong>${chuoi(r.ten)}</strong><small>${chuoi(r.ngay)} · Làm trong ${chuoi(r.thoiGian)}</small></div>
-              <strong style="color:var(--blue);font-size:18px">${soDo(r.diem)}/10</strong>
-            </div>`).join("")}</div>` : ""}`;
+      bodyHtml = hienDashboardTienDo();
     }
 
     main.innerHTML = `<div class="bar"><h2>Tiện ích &amp; Tiến độ học tập</h2></div>${tabsHtml}${bodyHtml}`;
     if (tabTienIch === "donvi") capNhatDoiDonVi();
+  }
+
+  function moDeTuDashboard(maKy, deSo) {
+    history.replaceState(history.state, "", "#thi");
+    dieuHuong();
+    batDauThiKy(maKy, deSo);
+  }
+
+  function thongKeLop(n) {
+    const ct = chuongTrinh[n];
+    const td = tienDo[n];
+    const mcqAll = ct.nganHang.flatMap((ch, ci) => ch.nhom.flat().map(q => ({ ...q, chuong: ci + 1 })));
+    const dsAll = ct.nganHangDungSai;
+    const tlnAll = ct.nganHangTraLoiNgan;
+    let mcqLam = 0, mcqDung = 0, dsLam = 0, dsDung = 0, tlnLam = 0, tlnDung = 0;
+
+    const theoChuong = ct.nganHang.map((ch, ci) => {
+      const cSo = ci + 1;
+      const baiCh = ct.baiHoc.filter(b => b.chuong === cSo);
+      const baiXong = baiCh.filter(b => td.daHoc.has(b.ma)).length;
+      const mList = ch.nhom.flat();
+      const dList = dsAll.filter(q => q.chuong === cSo);
+      const tList = tlnAll.filter(q => q.chuong === cSo);
+      let lam = 0, dung = 0;
+      for (const q of mList) {
+        if (td.traLoi[q.ma]) {
+          lam++; mcqLam++;
+          if (td.traLoi[q.ma] === q.dapAn) { dung++; mcqDung++; }
+        }
+      }
+      for (const q of dList) {
+        const tl = td.traLoiDS[q.ma];
+        if (tl) {
+          lam++; dsLam++;
+          if (q.y.every((it, k) => tl[k] === it.dapAn)) { dung++; dsDung++; }
+        }
+      }
+      for (const q of tList) {
+        const tl = td.traLoiTLN[q.ma];
+        if (tl !== undefined && tl !== "") {
+          lam++; tlnLam++;
+          if (khopSo(tl, q.dapAn)) { dung++; tlnDung++; }
+        }
+      }
+      return {
+        ten: ch.ten,
+        baiXong, baiTong: baiCh.length,
+        cauLam: lam, cauDung: dung, cauTong: mList.length + dList.length + tList.length,
+        chinhXac: lam ? Math.round(100 * dung / lam) : null
+      };
+    });
+
+    const tongDe = tongSoDeKyThi + (n === 12 ? 4 : 0);
+    const maKyHopLe = n === 12 ? [...mauKyThi.map(k => k.ma), "tn"] : mauKyThi.map(k => k.ma);
+    const soDeXong = Object.keys(td.ketQuaDeThi).filter(k => maKyHopLe.some(m => k.startsWith(m + "-"))).length;
+    const tongCauLam = mcqLam + dsLam + tlnLam;
+    const tongCauDung = mcqDung + dsDung + tlnDung;
+    const tongCauAll = mcqAll.length + dsAll.length + tlnAll.length;
+    const tiLeBai = ct.baiHoc.length ? td.daHoc.size / ct.baiHoc.length : 0;
+    const tiLeCau = tongCauAll ? tongCauLam / tongCauAll : 0;
+    const tiLeDe = tongDe ? soDeXong / tongDe : 0;
+    const tongPhanTram = Math.round(100 * (tiLeBai * 0.4 + tiLeCau * 0.4 + tiLeDe * 0.2));
+    const dsDiem = td.lichSuThi.map(r => r.diem).filter(Number.isFinite);
+    const diemTB = dsDiem.length ? dsDiem.reduce((a, b) => a + b, 0) / dsDiem.length : null;
+    const diemMax = dsDiem.length ? Math.max(...dsDiem) : null;
+
+    return {
+      lop: n,
+      baiXong: td.daHoc.size, baiTong: ct.baiHoc.length, daLuu: td.daLuu.size,
+      mcqLam, mcqDung, mcqTong: mcqAll.length,
+      dsLam, dsDung, dsTong: dsAll.length,
+      tlnLam, tlnDung, tlnTong: tlnAll.length,
+      tongCauLam, tongCauDung, tongCauAll,
+      chinhXac: tongCauLam ? Math.round(100 * tongCauDung / tongCauLam) : null,
+      soDeXong, tongDe,
+      soLuotThi: td.lichSuThi.length, diemTB, diemMax,
+      tongPhanTram,
+      theoChuong
+    };
+  }
+
+  function veRadarChuong(theoChuong) {
+    const cx = 180, cy = 112, R = 74;
+    const dirs = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+    const ptStr = arr => arr.map((v, i) => {
+      const f = Math.max(0.06, Math.min(1, v));
+      return `${(cx + dirs[i][0] * R * f).toFixed(1)},${(cy + dirs[i][1] * R * f).toFixed(1)}`;
+    }).join(" ");
+    const vongLuoi = [0.25, 0.5, 0.75, 1].map(f => {
+      const p = dirs.map(([dx, dy]) => `${(cx + dx * R * f).toFixed(1)},${(cy + dy * R * f).toFixed(1)}`).join(" ");
+      return `<polygon points="${p}" fill="none" stroke="var(--edge)" stroke-width="${f === 1 ? 1.4 : 1}" ${f < 1 ? 'stroke-dasharray="3 3"' : ""}/>`;
+    }).join("");
+    const truc = dirs.map(([dx, dy]) =>
+      `<line x1="${cx}" y1="${cy}" x2="${(cx + dx * R).toFixed(1)}" y2="${(cy + dy * R).toFixed(1)}" stroke="var(--edge)" stroke-width="1"/>`
+    ).join("");
+    const lyThuyet = theoChuong.map(c => c.baiTong ? c.baiXong / c.baiTong : 0);
+    const baiTap = theoChuong.map(c => c.chinhXac !== null ? c.chinhXac / 100 : 0);
+    const coBT = theoChuong.some(c => c.cauLam > 0);
+    const coLT = theoChuong.some(c => c.baiXong > 0);
+    const nhanPos = [
+      [cx, 22, "middle"],
+      [cx + R + 12, cy + 4, "start"],
+      [cx, cy + R + 20, "middle"],
+      [cx - R - 12, cy + 4, "end"]
+    ];
+    const nhan = theoChuong.map((c, i) => {
+      const [nx, ny, anchor] = nhanPos[i];
+      const tenNgan = c.ten.length > 16 ? `Ch.${i + 1}` : c.ten;
+      return `<text x="${nx}" y="${ny}" text-anchor="${anchor}" font-size="11.5" font-weight="700" fill="var(--sub)">${chuoi(tenNgan)}</text>`;
+    }).join("");
+    const chamBT = coBT ? baiTap.map((v, i) => {
+      const f = Math.max(0.06, Math.min(1, v));
+      const x = (cx + dirs[i][0] * R * f).toFixed(1);
+      const y = (cy + dirs[i][1] * R * f).toFixed(1);
+      return `<circle cx="${x}" cy="${y}" r="4.2" fill="var(--blue)" stroke="var(--surface)" stroke-width="1.8"><title>Chương ${i + 1}: ${Math.round(v * 100)}% chính xác</title></circle>`;
+    }).join("") : "";
+    return `
+      <div class="dash-radar">
+        <svg viewBox="0 0 360 222" role="img" aria-label="Biểu đồ radar năng lực 4 chương">
+          ${vongLuoi}${truc}
+          ${coLT ? `<polygon points="${ptStr(lyThuyet)}" fill="#14b8a6" fill-opacity="0.16" stroke="#0d9488" stroke-width="2" stroke-dasharray="4 3"/>` : ""}
+          ${coBT ? `<polygon points="${ptStr(baiTap)}" fill="var(--blue)" fill-opacity="0.24" stroke="var(--blue)" stroke-width="2.4"/>` : ""}
+          ${chamBT}
+          ${nhan}
+        </svg>
+        <div class="dash-legend">
+          <span><i style="background:#0d9488"></i>Lý thuyết hoàn thành</span>
+          <span><i style="background:var(--blue)"></i>Độ chính xác bài tập</span>
+        </div>
+      </div>`;
+  }
+
+  function veBieuDoDiemThi(dsLichSu) {
+    if (!dsLichSu.length) {
+      return `
+        <div class="dash-empty">
+          ${icon("atom")}
+          <strong style="color:var(--ink-strong)">Chưa có dữ liệu điểm thi thử</strong>
+          <small>Hoàn thành đề đầu tiên để vẽ đường phong độ và mở khóa huy hiệu Vượt vũ môn.</small>
+          <a class="btn" href="#thi">Vào phòng thi thử ngay</a>
+        </div>`;
+    }
+    const ds = dsLichSu.slice(0, 10).reverse();
+    const xL = 38, xR = 440, yT = 22, yB = 152, w = xR - xL, h = yB - yT;
+    const yOf = d => yB - (Math.max(0, Math.min(10, d)) / 10) * h;
+    const pts = ds.map((r, i) => ({
+      x: ds.length === 1 ? (xL + xR) / 2 : xL + (i / (ds.length - 1)) * w,
+      y: yOf(r.diem),
+      diem: r.diem,
+      ten: r.ten,
+      ngay: r.ngay,
+      idx: i + 1
+    }));
+    const poly = pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+    const area = pts.length > 1
+      ? `<polygon points="${pts[0].x.toFixed(1)},${yB} ${poly} ${pts.at(-1).x.toFixed(1)},${yB}" fill="url(#dashTrendFill)"/>`
+      : `<line x1="${pts[0].x.toFixed(1)}" y1="${pts[0].y.toFixed(1)}" x2="${pts[0].x.toFixed(1)}" y2="${yB}" stroke="var(--blue)" stroke-dasharray="4 4" stroke-width="1.8"/>`;
+    const luoi = [
+      [10, "var(--edge)", false],
+      [8, "var(--green-edge)", true],
+      [5, "var(--amber)", true],
+      [0, "var(--edge)", false]
+    ].map(([m, mau, dut]) => {
+      const y = yOf(m).toFixed(1);
+      return `<line x1="${xL}" y1="${y}" x2="${xR}" y2="${y}" stroke="${mau}" stroke-width="1" ${dut ? 'stroke-dasharray="4 4" opacity="0.7"' : ""}/>
+              <text x="${xL - 8}" y="${Number(y) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${m}</text>`;
+    }).join("");
+    const chamHtml = pts.map(p => {
+      const mau = p.diem >= 8 ? "var(--green)" : p.diem >= 5 ? "var(--blue)" : "var(--red)";
+      const ly = Math.max(12, p.y - 11).toFixed(1);
+      return `
+        <g>
+          <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="8.5" fill="${mau}" opacity="0.16"/>
+          <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5" fill="${mau}" stroke="var(--surface)" stroke-width="2">
+            <title>${chuoi(p.ten)} · ${soDo(p.diem)}/10 (${chuoi(p.ngay)})</title>
+          </circle>
+          <text x="${p.x.toFixed(1)}" y="${ly}" text-anchor="middle" font-size="11" font-weight="700" fill="${mau}">${soDo(p.diem)}</text>
+          <text x="${p.x.toFixed(1)}" y="${yB + 16}" text-anchor="middle" font-size="10.5" fill="var(--muted)">#${p.idx}</text>
+        </g>`;
+    }).join("");
+    return `
+      <div class="dash-chart">
+        <svg viewBox="0 0 460 180" role="img" aria-label="Biểu đồ điểm số các lần thi thử gần đây">
+          <defs>
+            <linearGradient id="dashTrendFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#2260e8" stop-opacity="0.28"/>
+              <stop offset="100%" stop-color="#2260e8" stop-opacity="0.01"/>
+            </linearGradient>
+          </defs>
+          ${luoi}
+          ${area}
+          ${pts.length > 1 ? `<polyline points="${poly}" fill="none" stroke="var(--blue)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>` : ""}
+          ${chamHtml}
+        </svg>
+        <div class="preset-meta" style="margin-top:6px">
+          <span class="badge ok">≥ 8,0 Giỏi</span>
+          <span class="badge hot">5,0 – 7,9 Đạt</span>
+          <span class="badge warn">&lt; 5,0 Cần ôn lại</span>
+        </div>
+      </div>`;
+  }
+
+  function hienDashboardTienDo() {
+    const tk = thongKeLop(lop);
+    const chuVi = 2 * Math.PI * 52;
+    const offset = (chuVi * (1 - tk.tongPhanTram / 100)).toFixed(2);
+    const danhHieu = tk.tongPhanTram >= 85 ? "Thủ khoa Vật lý"
+      : tk.tongPhanTram >= 55 ? "Chuyên gia giải đề"
+      : tk.tongPhanTram >= 20 ? "Nhà thực nghiệm"
+      : "Tân binh Vật lý";
+
+    // 6 Huy hiệu thành tích tự mở khóa theo tiến độ thực
+    const huyHieuDs = [
+      { ten: "Khởi hành", ok: tk.baiXong >= 1, moTa: tk.baiXong >= 1 ? "Đã mở khóa" : "Học 1 bài", ic: "book" },
+      { ten: "Bền bỉ", ok: tk.baiXong >= 12, moTa: `${Math.min(tk.baiXong, 12)}/12 bài`, ic: "flag" },
+      { ten: "Thông thạo", ok: tk.baiXong >= tk.baiTong, moTa: `${tk.baiXong}/${tk.baiTong} bài`, ic: "check" },
+      { ten: "Chuẩn xác", ok: tk.chinhXac !== null && tk.chinhXac >= 80 && tk.tongCauLam >= 10, moTa: tk.tongCauLam >= 10 ? `${tk.chinhXac}% đúng` : `${tk.tongCauLam}/10 câu`, ic: "quiz" },
+      { ten: "Vượt vũ môn", ok: tk.diemMax !== null && tk.diemMax >= 8, moTa: tk.diemMax !== null ? `Cao nhất ${soDo(tk.diemMax)}đ` : "Đạt ≥ 8,0đ", ic: "atom" },
+      { ten: "Bậc thầy đề", ok: tk.soDeXong >= 5, moTa: `${Math.min(tk.soDeXong, 5)}/5 mã đề`, ic: "clock" }
+    ];
+    const soHuyHieu = huyHieuDs.filter(h => h.ok).length;
+    const huyHieuHtml = huyHieuDs.map(h => `
+      <div class="medal ${h.ok ? "on" : ""}" title="${chuoi(h.ten)}: ${chuoi(h.moTa)}">
+        <span class="medal-ic">${icon(h.ic)}</span>
+        <div class="medal-txt"><strong>${chuoi(h.ten)}</strong><small>${chuoi(h.moTa)}</small></div>
+      </div>`).join("");
+
+    // Gợi ý hành động tiếp theo thông minh
+    const chYeuIdx = tk.theoChuong.findIndex(c => c.chinhXac !== null && c.chinhXac < 65 && c.cauLam >= 3);
+    const baiTiepIdx = baiHoc.findIndex(b => !daHoc.has(b.ma));
+    let goiYHtml = "";
+    if (chYeuIdx >= 0) {
+      goiYHtml = `<a class="dash-cta" href="#tap/mcq/${chYeuIdx + 1}/1">Ôn ngay Chương ${chYeuIdx + 1} (${tk.theoChuong[chYeuIdx].chinhXac}% đúng)</a>`;
+    } else if (baiTiepIdx >= 0) {
+      const tenBai = baiHoc[baiTiepIdx].ten;
+      goiYHtml = `<a class="dash-cta" href="#doc/${baiTiepIdx}">Học tiếp: ${chuoi(tenBai.length > 26 ? tenBai.slice(0, 26) + "…" : tenBai)}</a>`;
+    } else {
+      goiYHtml = `<a class="dash-cta" href="#thi">Vào phòng thi thử</a>`;
+    }
+
+    const chuongHtml = tk.theoChuong.map((c, idx) => {
+      const pctBai = Math.round(100 * c.baiXong / (c.baiTong || 1));
+      const pctDung = c.cauTong ? Math.round(100 * c.cauDung / c.cauTong) : 0;
+      const pctSai = c.cauTong ? Math.round(100 * (c.cauLam - c.cauDung) / c.cauTong) : 0;
+      const huyHieu = c.chinhXac === null
+        ? '<span class="badge">Chưa luyện</span>'
+        : c.chinhXac >= 80 && c.cauLam >= 5
+        ? `<span class="badge ok">Điểm mạnh · ${c.chinhXac}%</span>`
+        : c.chinhXac < 60 && c.cauLam >= 3
+        ? `<span class="badge warn">Cần ôn · ${c.chinhXac}%</span>`
+        : `<span class="badge hot">${c.chinhXac}% đúng</span>`;
+      return `
+        <div class="dash-ch-item c${idx}">
+          <div class="dash-ch-top">
+            <strong>Chương ${idx + 1}: ${chuoi(c.ten)}</strong>
+            ${huyHieu}
+          </div>
+          <div class="dash-bars">
+            <div class="dash-bar-row">
+              <span>Lý thuyết</span>
+              <div class="dash-track"><i class="seg-ch" style="width:${pctBai}%"></i></div>
+              <span>${c.baiXong}/${c.baiTong} bài</span>
+            </div>
+            <div class="dash-bar-row">
+              <span>Bài tập</span>
+              <div class="dash-track"><i class="seg-ok" style="width:${pctDung}%"></i><i class="seg-bad" style="width:${pctSai}%"></i></div>
+              <span>${c.cauDung}/${c.cauLam} (${c.cauTong})</span>
+            </div>
+          </div>
+          <div class="preset-meta" style="margin-top:2px">
+            <a class="link" style="font-size:12.5px" href="#bai/${idx + 1}">Xem lý thuyết</a>
+            <a class="link" style="font-size:12.5px" href="#tap/mcq/${idx + 1}/1">Luyện bài tập</a>
+          </div>
+        </div>`;
+    }).join("");
+
+    const phanHtml = [
+      { ten: "Phần I · Nhiều lựa chọn", ma: "mcq", dung: tk.mcqDung, lam: tk.mcqLam, tong: tk.mcqTong },
+      { ten: "Phần II · Đúng / Sai (trọn 4/4)", ma: "ds", dung: tk.dsDung, lam: tk.dsLam, tong: tk.dsTong },
+      { ten: "Phần III · Trả lời ngắn", ma: "tln", dung: tk.tlnDung, lam: tk.tlnLam, tong: tk.tlnTong }
+    ].map(p => {
+      const wOk = p.tong ? (100 * p.dung / p.tong).toFixed(1) : 0;
+      const wBad = p.tong ? (100 * (p.lam - p.dung) / p.tong).toFixed(1) : 0;
+      const acc = p.lam ? Math.round(100 * p.dung / p.lam) + "% đúng" : "Chưa làm";
+      return `
+        <div class="dash-fmt-row">
+          <div class="dash-fmt-meta">
+            <strong>${p.ten}</strong>
+            <small>${p.dung} đúng · ${p.lam - p.dung} sai · ${p.tong - p.lam} còn lại (${acc})</small>
+          </div>
+          <div class="dash-track" style="height:10px">
+            <i class="seg-ok" style="width:${wOk}%"></i>
+            <i class="seg-bad" style="width:${wBad}%"></i>
+          </div>
+          <div><a class="link" style="font-size:12.5px" href="#tap/${p.ma}/1/1">Luyện dạng này</a></div>
+        </div>`;
+    }).join("");
+
+    const dsKyMaTran = danhSachKy();
+    const maTranDeHtml = dsKyMaTran.map(ky => {
+      const oDe = Array.from({ length: ky.soDe }, (_, idx) => {
+        const deSo = idx + 1;
+        const kq = ketQuaDeThi[`${ky.ma}-${deSo}`];
+        const cls = !kq ? "" : kq.caoNhat >= 8 ? "hi" : kq.caoNhat >= 5 ? "mid" : "lo";
+        return `
+          <button type="button" class="dash-tile ${cls}" onclick="moDeTuDashboard('${ky.ma}', ${deSo})"
+                  title="${chuoi(ky.ten)} · Đề ${deSo} (Mã ${ky.maGoc + idx})">
+            <small>Mã ${ky.maGoc + idx}</small>
+            <b>${kq ? soDo(kq.caoNhat) + "đ" : "—"}</b>
+          </button>`;
+      }).join("");
+      return `
+        <div class="dash-matrix-row">
+          <span class="dash-matrix-lbl">${chuoi(ky.tenNgan)}</span>
+          <div class="dash-tiles">${oDe}</div>
+        </div>`;
+    }).join("");
+
+    const tk3Lop = cacLop.map(thongKeLop);
+    const tongBaiTHPT = tk3Lop.reduce((s, x) => s + x.baiXong, 0);
+    const tongBaiMaxTHPT = tk3Lop.reduce((s, x) => s + x.baiTong, 0);
+    const tongCauTHPT = tk3Lop.reduce((s, x) => s + x.tongCauLam, 0);
+    const tongCauMaxTHPT = tk3Lop.reduce((s, x) => s + x.tongCauAll, 0);
+    const miniC = 2 * Math.PI * 21;
+    const the3LopHtml = tk3Lop.map((x, idx) => {
+      const off = (miniC * (1 - x.tongPhanTram / 100)).toFixed(1);
+      const stroke = x.lop === lop ? "var(--blue)" : ["#2464e5", "#00988d", "#8044da"][idx];
+      return `
+        <button type="button" class="dash-grade-card ${x.lop === lop ? "active" : ""}" onclick="doiLop(${x.lop})">
+          <div class="dash-mini-ring">
+            <svg viewBox="0 0 52 52" aria-hidden="true">
+              <circle cx="26" cy="26" r="21" stroke="var(--edge)" stroke-width="5" fill="none"/>
+              <circle cx="26" cy="26" r="21" stroke="${stroke}" stroke-width="5" stroke-linecap="round" fill="none"
+                      stroke-dasharray="${miniC.toFixed(1)}" stroke-dashoffset="${off}" transform="rotate(-90 26 26)"/>
+            </svg>
+            <b>${x.tongPhanTram}%</b>
+          </div>
+          <div class="dash-grade-info">
+            <div class="term-head">
+              <strong style="font-size:15.5px;color:var(--ink-strong)">Vật lý ${x.lop}</strong>
+              <span class="badge ${x.lop === lop ? "hot" : ""}">${x.lop === lop ? "Đang học" : "Chuyển lớp"}</span>
+            </div>
+            <small>${x.baiXong}/${x.baiTong} bài học · ${x.tongCauLam}/${x.tongCauAll} câu · ${x.soDeXong}/${x.tongDe} đề chuẩn</small>
+          </div>
+        </button>`;
+    }).join("");
+
+    const lichSuHtml = lichSuThi.length ? `
+      <div class="dash-card" style="margin-top:16px">
+        <div class="dash-card-head">
+          <h3>Lịch sử thi thử Lớp ${lop} (${lichSuThi.length} lần)</h3>
+          <a class="link" href="#thi">Thi thêm đề mới</a>
+        </div>
+        <div class="list" style="box-shadow:none">${lichSuThi.map(r => {
+          const cls = r.diem >= 8 ? "hi" : r.diem >= 5 ? "mid" : "lo";
+          return `
+            <div class="row c0">
+              <div style="flex:1"><strong>${chuoi(r.ten)}</strong><small>${chuoi(r.ngay)} · Làm trong ${chuoi(r.thoiGian)}</small></div>
+              <span class="score-pill ${cls}">${soDo(r.diem)} / 10</span>
+            </div>`;
+        }).join("")}</div>
+      </div>` : "";
+
+    return `
+      <section class="dash-banner">
+        <svg class="dash-banner-bg" viewBox="0 0 900 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <ellipse cx="760" cy="70" rx="220" ry="72" fill="none" stroke="white" stroke-width="1.5" transform="rotate(-18 760 70)"/>
+          <ellipse cx="760" cy="70" rx="220" ry="72" fill="none" stroke="white" stroke-width="1.5" transform="rotate(26 760 70)"/>
+          <circle cx="760" cy="70" r="14" fill="white"/>
+          <circle cx="130" cy="220" r="90" fill="none" stroke="white" stroke-width="1.2" stroke-dasharray="6 8"/>
+        </svg>
+        <div class="dash-ring">
+          <svg viewBox="0 0 132 132" aria-hidden="true">
+            <defs>
+              <linearGradient id="dashRingGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#60a5fa"/>
+                <stop offset="100%" stop-color="#34d399"/>
+              </linearGradient>
+            </defs>
+            <circle cx="66" cy="66" r="59" stroke="rgba(255,255,255,0.16)" stroke-width="1.5" stroke-dasharray="3 6" fill="none"/>
+            <circle cx="66" cy="66" r="52" stroke="rgba(255,255,255,0.2)" stroke-width="10" fill="none"/>
+            <circle cx="66" cy="66" r="52" stroke="url(#dashRingGrad)" stroke-width="10" stroke-linecap="round" fill="none"
+                    stroke-dasharray="${chuVi.toFixed(2)}" stroke-dashoffset="${offset}" transform="rotate(-90 66 66)"/>
+          </svg>
+          <div class="dash-ring-val"><b>${tk.tongPhanTram}%</b><small>Lớp ${lop}</small></div>
+        </div>
+        <div class="dash-hero-main">
+          <div class="dash-hero-top">
+            <div>
+              <span class="dash-rank">${danhHieu} · ${soHuyHieu}/6 huy hiệu</span>
+              <h3>Hành trình chinh phục Vật lý ${lop}</h3>
+              <p>Đã hoàn thành ${tk.baiXong}/${tk.baiTong} bài lý thuyết, ${tk.tongCauLam}/${tk.tongCauAll} câu luyện tập và ${tk.soDeXong}/${tk.tongDe} mã đề.</p>
+            </div>
+            ${goiYHtml}
+          </div>
+          <div class="dash-medals">${huyHieuHtml}</div>
+        </div>
+      </section>
+
+      <section class="dash-kpis-4">
+        <div class="kpi-card c0">
+          <div class="kpi-head"><span class="kpi-ic">${icon("book")}</span><span class="badge">${tk.daLuu} đã lưu</span></div>
+          <small>Bài học hoàn thành</small>
+          <strong>${tk.baiXong} <span>/ ${tk.baiTong} bài</span></strong>
+          <div class="dash-track"><i class="seg-ch" style="width:${Math.round(100 * tk.baiXong / (tk.baiTong || 1))}%"></i></div>
+        </div>
+        <div class="kpi-card c1">
+          <div class="kpi-head"><span class="kpi-ic">${icon("check")}</span><span class="badge ${tk.chinhXac !== null && tk.chinhXac >= 80 ? "ok" : ""}">${tk.tongCauDung}/${tk.tongCauLam} đúng</span></div>
+          <small>Độ chính xác luyện tập</small>
+          <strong>${tk.chinhXac !== null ? tk.chinhXac + "%" : "—"} <span>trên ${tk.tongCauAll} câu</span></strong>
+          <div class="dash-track"><i class="seg-ok" style="width:${tk.chinhXac || 0}%"></i></div>
+        </div>
+        <div class="kpi-card c2">
+          <div class="kpi-head"><span class="kpi-ic">${icon("quiz")}</span><span class="badge hot">${tk.soLuotThi} lượt thi</span></div>
+          <small>Điểm thi thử trung bình</small>
+          <strong>${tk.diemTB !== null ? soDo(tk.diemTB) : "—"} <span>/ 10 điểm</span></strong>
+          <small>${tk.diemMax !== null ? `Kỷ lục cao nhất: ${soDo(tk.diemMax)} / 10` : "Chưa có lượt thi nào"}</small>
+        </div>
+        <div class="kpi-card c3">
+          <div class="kpi-head"><span class="kpi-ic">${icon("clock")}</span><span class="badge">${lop === 12 ? "4 kì + TN" : "4 kì 45p"}</span></div>
+          <small>Mã đề đã làm</small>
+          <strong>${tk.soDeXong} <span>/ ${tk.tongDe} đề</span></strong>
+          <div class="dash-track"><i class="seg-ch" style="width:${Math.round(100 * tk.soDeXong / (tk.tongDe || 1))}%"></i></div>
+        </div>
+      </section>
+
+      <div class="dash-grid">
+        <section class="dash-card">
+          <div class="dash-card-head">
+            <h3>Bản đồ năng lực 4 chương</h3>
+            <small>Xanh: đúng · Đỏ: sai</small>
+          </div>
+          ${veRadarChuong(tk.theoChuong)}
+          <div class="dash-ch-list">${chuongHtml}</div>
+        </section>
+        <section class="dash-card">
+          <div class="dash-card-head">
+            <h3>Biểu đồ phong độ thi thử</h3>
+            <small>${tk.soLuotThi ? `${Math.min(10, tk.soLuotThi)} lần gần nhất` : "Thang 10 điểm"}</small>
+          </div>
+          ${veBieuDoDiemThi(lichSuThi)}
+          <div class="dash-fmt-list">
+            <div class="dash-card-head" style="margin-bottom:4px">
+              <h3>Phân tích 3 dạng câu hỏi 2025</h3>
+              <small>${tk.tongCauLam}/${tk.tongCauAll} câu đã làm</small>
+            </div>
+            ${phanHtml}
+          </div>
+        </section>
+      </div>
+
+      <div class="dash-grid">
+        <section class="dash-card">
+          <div class="dash-card-head">
+            <h3>Ma trận hoàn thành mã đề</h3>
+            <small>Nhấn vào mã đề để thi ngay</small>
+          </div>
+          <div class="dash-matrix">${maTranDeHtml}</div>
+        </section>
+        <section class="dash-card">
+          <div class="dash-card-head">
+            <h3>Tổng quan toàn cấp THPT</h3>
+            <span class="badge hot">${tongBaiTHPT}/${tongBaiMaxTHPT} bài · ${tongCauTHPT}/${tongCauMaxTHPT} câu</span>
+          </div>
+          <div class="dash-grades">${the3LopHtml}</div>
+        </section>
+      </div>
+
+      ${lichSuHtml}
+
+      <section class="dash-card" style="margin-top:16px">
+        <div class="dash-card-head">
+          <h3>Sao lưu &amp; Đặt lại dữ liệu</h3>
+        </div>
+        <p class="muted" style="margin-bottom:14px">Tệp JSON lưu tiến độ cả ba lớp. Bản sao lưu cũ chỉ khôi phục lớp 11. Các nút xóa và đặt lại chỉ áp dụng cho lớp ${lop}.</p>
+        <div class="nut-on-tap">
+          <button class="btn" onclick="xuatTienDo()">Xuất tiến độ (.json)</button>
+          <button class="light" onclick="$('#importFile').click()">Nhập tiến độ (.json)</button>
+          <input id="importFile" type="file" accept="application/json,.json" style="display:none" onchange="nhapTienDo(this)">
+          <button class="light" style="color:var(--red)" onclick="datLaiTienDo('tracnghiem')">Xóa tiến độ trắc nghiệm</button>
+          <button class="light" style="color:var(--red)" onclick="datLaiTienDo('tatca')">Đặt lại lớp ${lop}</button>
+        </div>
+        <div id="ioMsg" class="muted" style="margin-top:10px"></div>
+      </section>`;
   }
 
   function donViTex(dv) {
