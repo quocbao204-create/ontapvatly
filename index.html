@@ -16,6 +16,7 @@
       taoMoPhong10, const moPhong (lớp 11), taoMoPhong12 — 72 thí nghiệm ảo
       batDauThiKy, boCauTotNghiep, batDauThiThu — đề học kì, tốt nghiệp và ôn tập
       function hienTienIch  — bảng hằng số, bộ chuyển đổi đơn vị, xuất/nhập/đặt lại tiến độ
+      const FIREBASE_DB_URL — dán link Firebase Realtime Database để đếm người đang online & tổng lượt truy cập
       function dieuHuong    — điều hướng nội bộ và phím tắt
     Giữ mã hóa UTF-8. Lưu bằng Ctrl+S, sau đó tải lại trang bằng Ctrl+R.
     Dữ liệu học tập lưu trên trình duyệt (localStorage) và có thể sao lưu ra tệp JSON.
@@ -209,6 +210,47 @@
     .theme-btn:hover {
       border-color: var(--blue);
       color: var(--blue);
+    }
+    .visit-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 38px;
+      padding: 0 13px;
+      border-radius: 99px;
+      border: 1px solid var(--edge);
+      background: var(--surface-soft);
+      color: var(--ink-strong);
+      font-size: 13.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex-shrink: 0;
+      user-select: none;
+    }
+    .visit-pill svg {
+      width: 16px;
+      height: 16px;
+      color: var(--sub);
+    }
+    .visit-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 0 3px #22c55e33;
+      flex-shrink: 0;
+      animation: pulseDot 2.2s ease-in-out infinite;
+    }
+    @keyframes pulseDot {
+      0%, 100% { box-shadow: 0 0 0 2px #22c55e33; }
+      50% { box-shadow: 0 0 0 5px #22c55e1a; }
+    }
+    .visit-sep {
+      width: 1px;
+      height: 15px;
+      background: var(--edge);
+      flex-shrink: 0;
     }
     main {
       padding: 28px 0 70px;
@@ -1683,8 +1725,8 @@
     .term-card.graduation {border: 2px solid var(--blue); margin-top: 22px}
     .graduation .paper-grid {grid-template-columns: repeat(4, minmax(0,1fr))}
     .term-card, .paper-btn, .card, .tab {min-width:0}
-    nav {gap: clamp(10px,1.2vw,18px)}
-    @media (max-width:1150px) {
+    nav {gap: clamp(10px,1.1vw,16px)}
+    @media (max-width:1280px) {
       nav {flex-wrap: wrap; gap: 0 12px; padding-block: 5px; justify-content: space-between}
       nav .logo {order:-4;height:52px}
       nav .grade-picker {order:-3}
@@ -1696,12 +1738,17 @@
       nav .grade-picker {order:-1; width:100%; margin:4px 0}
       nav .grade-picker button {flex:1}
       nav::after {display:none}
+      .visit-pill {height:34px; padding:0 10px; gap:6px; font-size:12.5px}
       .graduation .paper-grid {grid-template-columns: repeat(2,minmax(0,1fr))}
       .hero .grade-picker button {padding-inline:10px}
     }
     @media(max-width:515px) {
       nav {gap:0}
       nav > a:not(.logo) {width:33.33%; justify-content:center; height:35px}
+      .nav-tools {gap:6px}
+      .nav-tools a span {display:none}
+      .visit-pill {height:32px; padding:0 8px; gap:5px; font-size:12px}
+      .visit-pill svg {width:14px; height:14px}
       .hero > svg {top:35px; height:54%}
     }
     .equation-caption {display:block; font: 500 .92em/1.5 Arial,sans-serif; margin: 4px 0}
@@ -15179,7 +15226,8 @@ const nganHangTraLoiNgan12 = [
     print: '<path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     tools: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4l-5.6 5.6a2 2 0 0 0 2.8 2.8l5.6-5.6a4 4 0 0 0 5.4-5.4l-2.2 2.2-2.8-2.8Z"/>',
-    flag: '<path d="M5 21V4m0 0h11l-2 4 2 4H5"/>'
+    flag: '<path d="M5 21V4m0 0h11l-2 4 2 4H5"/>',
+    eye: '<path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>'
   })[n] + '</g>');
   const hero = svg('510 300', `<defs>
   <linearGradient id="steel"><stop stop-color="#173775"/><stop offset=".35" stop-color="#709ff5"/><stop offset=".6" stop-color="#3266cf"/><stop offset="1" stop-color="#102968"/></linearGradient>
@@ -17995,7 +18043,205 @@ const nganHangTraLoiNgan12 = [
     hienTienIch("tiendo");
   }
 
-  // 13. Điều hướng nội bộ & phím tắt bàn phím
+  // 13. Bộ đếm người đang truy cập & tổng lượt xem (Firebase Realtime Database + chế độ dự phòng cục bộ)
+  // Dán URL Firebase Realtime Database của bạn vào dưới đây (VD: "https://ten-du-an-default-rtdb.asia-southeast1.firebasedatabase.app")
+  // Để trống "" sẽ tự động đếm số tab đang mở & lượt xem trên trình duyệt hiện tại.
+  const FIREBASE_DB_URL = "";
+  const SO_LUOT_KHOI_DAU = 0;
+
+  const dinhDangLuot = new Intl.NumberFormat("vi-VN");
+  const thongKeTruyCap = { online: 1, total: 1, trucTuyen: false };
+  const maPhienTab = "t_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+  let boDemOnline = null;
+  let kenhTab = null;
+
+  function moTaTruyCap() {
+    const onl = dinhDangLuot.format(thongKeTruyCap.online);
+    const tong = dinhDangLuot.format(thongKeTruyCap.total);
+    return thongKeTruyCap.trucTuyen
+      ? `Đang truy cập: ${onl} người · Tổng lượt xem: ${tong}`
+      : `Đang mở: ${onl} tab · Lượt xem trên máy: ${tong} (Dán FIREBASE_DB_URL trong index.html để đếm toàn cầu)`;
+  }
+
+  function hienBoDemTruyCap() {
+    return `
+      <div class="visit-pill" id="visitPill" title="${chuoi(moTaTruyCap())}" aria-label="${chuoi(moTaTruyCap())}">
+        <span class="visit-dot" aria-hidden="true"></span>
+        <span id="visitOnline">${dinhDangLuot.format(thongKeTruyCap.online)}</span>
+        <span class="visit-sep" aria-hidden="true"></span>
+        ${icon("eye")}
+        <span id="visitTotal">${dinhDangLuot.format(thongKeTruyCap.total)}</span>
+      </div>`;
+  }
+
+  function capNhatHienThiTruyCap() {
+    const onlEl = $("#visitOnline"), totEl = $("#visitTotal"), pill = $("#visitPill");
+    if (onlEl) onlEl.textContent = dinhDangLuot.format(thongKeTruyCap.online);
+    if (totEl) totEl.textContent = dinhDangLuot.format(thongKeTruyCap.total);
+    if (pill) {
+      const mt = moTaTruyCap();
+      pill.title = mt;
+      pill.setAttribute("aria-label", mt);
+    }
+  }
+
+  function chayBoDemCucBo() {
+    thongKeTruyCap.trucTuyen = false;
+    const khoaTabs = "vatli.local.tabs";
+    const khoaLuot = "vatli.local.views";
+    const capNhatTab = (xoa = false) => {
+      try {
+        const now = Date.now();
+        const ds = JSON.parse(localStorage.getItem(khoaTabs) || "{}");
+        for (const [k, ts] of Object.entries(ds)) {
+          if (typeof ts !== "number" || now - ts > 15000) delete ds[k];
+        }
+        if (xoa) delete ds[maPhienTab];
+        else ds[maPhienTab] = now;
+        localStorage.setItem(khoaTabs, JSON.stringify(ds));
+        thongKeTruyCap.online = Math.max(1, Object.keys(ds).length);
+      } catch {
+        thongKeTruyCap.online = 1;
+      }
+      capNhatHienThiTruyCap();
+    };
+    try {
+      let luot = Number(localStorage.getItem(khoaLuot) || 0);
+      if (!Number.isFinite(luot) || luot < 0) luot = 0;
+      if (typeof sessionStorage === "undefined" || !sessionStorage.getItem("vatli.counted.local")) {
+        luot += 1;
+        localStorage.setItem(khoaLuot, String(luot));
+        try { sessionStorage.setItem("vatli.counted.local", "1"); } catch {}
+      }
+      thongKeTruyCap.total = SO_LUOT_KHOI_DAU + Math.max(1, luot);
+    } catch {
+      thongKeTruyCap.total = SO_LUOT_KHOI_DAU + 1;
+    }
+    capNhatTab(false);
+    if (typeof BroadcastChannel === "function") {
+      try {
+        kenhTab = new BroadcastChannel("vatli.presence");
+        kenhTab.onmessage = () => capNhatTab(false);
+        kenhTab.postMessage("ping");
+      } catch {}
+    }
+    if (boDemOnline) clearInterval(boDemOnline);
+    boDemOnline = setInterval(() => {
+      if (!document.hidden) capNhatTab(false);
+    }, 5000);
+    window.addEventListener("storage", e => {
+      if (e.key === khoaTabs || e.key === khoaLuot) capNhatTab(false);
+    });
+    window.addEventListener("pagehide", () => {
+      capNhatTab(true);
+      try { if (kenhTab) kenhTab.postMessage("bye"); } catch {}
+    });
+  }
+
+  function khoiTaoBoDemTruyCap() {
+    const dbUrl = String(FIREBASE_DB_URL || "").trim().replace(/\/+$/, "");
+    if (!dbUrl || typeof fetch !== "function") {
+      chayBoDemCucBo();
+      return;
+    }
+    let dangChay = false;
+    const ghiNhanLuotXem = async () => {
+      try {
+        let daDem = false;
+        try { daDem = Boolean(sessionStorage.getItem("vatli.counted.fb")); } catch {}
+        if (!daDem) {
+          const r = await fetch(`${dbUrl}/stats.json`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ views: { ".sv": { increment: 1 } } })
+          });
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          const d = await r.json();
+          if (d && typeof d.views === "number") {
+            thongKeTruyCap.total = SO_LUOT_KHOI_DAU + d.views;
+            thongKeTruyCap.trucTuyen = true;
+            try { sessionStorage.setItem("vatli.counted.fb", "1"); } catch {}
+            capNhatHienThiTruyCap();
+          }
+        } else {
+          const r = await fetch(`${dbUrl}/stats/views.json`);
+          if (r.ok) {
+            const v = await r.json();
+            if (typeof v === "number") {
+              thongKeTruyCap.total = SO_LUOT_KHOI_DAU + v;
+              thongKeTruyCap.trucTuyen = true;
+              capNhatHienThiTruyCap();
+            }
+          }
+        }
+      } catch {
+        if (!thongKeTruyCap.trucTuyen) chayBoDemCucBo();
+      }
+    };
+
+    const nhipTim = async () => {
+      if (dangChay || document.hidden) return;
+      dangChay = true;
+      try {
+        const putRes = await fetch(`${dbUrl}/online/${maPhienTab}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ".sv": "timestamp" })
+        });
+        if (!putRes.ok) throw new Error("HTTP " + putRes.status);
+        const nowServer = Number(await putRes.json()) || Date.now();
+        const [onlRes, viewsRes] = await Promise.all([
+          fetch(`${dbUrl}/online.json`),
+          fetch(`${dbUrl}/stats/views.json`)
+        ]);
+        if (onlRes.ok) {
+          const ds = (await onlRes.json()) || {};
+          let hoatDong = 0;
+          const canXoa = {};
+          let soXoa = 0;
+          for (const [k, ts] of Object.entries(ds)) {
+            if (typeof ts === "number" && nowServer - ts <= 65000) hoatDong++;
+            else if (soXoa < 20) { canXoa[k] = null; soXoa++; }
+          }
+          thongKeTruyCap.online = Math.max(1, hoatDong);
+          thongKeTruyCap.trucTuyen = true;
+          if (soXoa > 0) {
+            fetch(`${dbUrl}/online.json`, {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(canXoa)
+            }).catch(() => {});
+          }
+        }
+        if (viewsRes.ok) {
+          const v = await viewsRes.json();
+          if (typeof v === "number") thongKeTruyCap.total = SO_LUOT_KHOI_DAU + v;
+        }
+        capNhatHienThiTruyCap();
+      } catch {
+        if (!thongKeTruyCap.trucTuyen) chayBoDemCucBo();
+      } finally {
+        dangChay = false;
+      }
+    };
+
+    const roiTrang = () => {
+      try {
+        fetch(`${dbUrl}/online/${maPhienTab}.json`, { method: "DELETE", keepalive: true }).catch(() => {});
+      } catch {}
+    };
+
+    ghiNhanLuotXem();
+    nhipTim();
+    if (boDemOnline) clearInterval(boDemOnline);
+    boDemOnline = setInterval(nhipTim, 20000);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) nhipTim();
+    });
+    window.addEventListener("pagehide", roiTrang);
+  }
+
+  // 14. Điều hướng nội bộ & phím tắt bàn phím
   function dieuHuong(e) {
     if (!roiPhienThi()) {
       // Quay lại/tiến tới của trình duyệt đã đổi URL trước khi phát hashchange.
@@ -18020,6 +18266,7 @@ const nganHangTraLoiNgan12 = [
       ${menu.map(([ma, ten]) => `
         <a href="#${ma}" class="${ma === hienTai ? "active" : ""}">${ten}</a>`).join("")}
       <div class="nav-tools">
+        ${hienBoDemTruyCap()}
         <a href="#luu" class="${hienTai === "luu" ? "active" : ""}">${icon("save")}<span>Đã lưu</span></a>
         <button id="themeBtn" class="theme-btn" onclick="doiGiaoDien()"
                 aria-label="${dangToi ? "Chuyển giao diện sáng" : "Chuyển giao diện tối"}"
@@ -18097,7 +18344,10 @@ const nganHangTraLoiNgan12 = [
     if (link && link.href !== location.href && !roiPhienThi()) e.preventDefault();
   });
   window.addEventListener("hashchange", dieuHuong);
-  window.addEventListener("DOMContentLoaded", dieuHuong);
+  window.addEventListener("DOMContentLoaded", () => {
+    dieuHuong();
+    khoiTaoBoDemTruyCap();
+  });
 
 </script>
 
