@@ -19407,9 +19407,19 @@ const nganHangTraLoiNgan12 = [
 
   const dinhDangLuot = new Intl.NumberFormat("vi-VN");
   const thongKeTruyCap = { online: 1, total: 1, trucTuyen: false };
-  const maPhienTab = "t_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
-  let boDemOnline = null;
-  let kenhTab = null;
+  const taoMaPhien = () => "t_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+  let maPhienTab = (() => {
+    try {
+      const cu = sessionStorage.getItem("vatli.tabId");
+      if (cu && /^t_[a-z0-9_]{6,32}$/.test(cu)) return cu;
+      const moi = taoMaPhien();
+      sessionStorage.setItem("vatli.tabId", moi);
+      return moi;
+    } catch {
+      return taoMaPhien();
+    }
+  })();
+  let huyCheDoTruyCap = null;
   let nguonSuKien = [];
 
   function dongNguonSuKien() {
@@ -19421,8 +19431,12 @@ const nganHangTraLoiNgan12 = [
   function moTaTruyCap() {
     const onl = dinhDangLuot.format(thongKeTruyCap.online);
     const tong = dinhDangLuot.format(thongKeTruyCap.total);
-    return thongKeTruyCap.trucTuyen
-      ? `Đang truy cập: ${onl} người · Tổng lượt xem: ${tong} (Đồng bộ trực tuyến)`
+    if (thongKeTruyCap.trucTuyen) {
+      return `Đang truy cập: ${onl} người · Tổng lượt xem: ${tong} (Đồng bộ trực tuyến)`;
+    }
+    const coDb = Boolean(String(FIREBASE_DB_URL || "").trim());
+    return coDb
+      ? `Đang mở: ${onl} tab · Lượt xem trên máy: ${tong} (Ngoại tuyến — sẽ tự đồng bộ khi có mạng)`
       : `Đang mở: ${onl} tab · Lượt xem trên máy: ${tong} (Chế độ cục bộ — cần dán FIREBASE_DB_URL để đồng bộ mọi thiết bị)`;
   }
 
@@ -19451,11 +19465,45 @@ const nganHangTraLoiNgan12 = [
     }
   }
 
-  function chayBoDemCucBo() {
+  function kiemTraTrungMaTab() {
+    return new Promise(resolve => {
+      if (typeof BroadcastChannel !== "function") return resolve();
+      try {
+        const nonce = Math.random().toString(36).slice(2, 10);
+        const kenh = new BroadcastChannel("vatli.tab.id");
+        let xong = false;
+        const ketThuc = () => {
+          if (xong) return;
+          xong = true;
+          clearTimeout(han);
+          resolve();
+        };
+        kenh.onmessage = e => {
+          const d = e.data;
+          if (!d || d.nonce === nonce) return;
+          if (d.type === "who" && d.id === maPhienTab) {
+            kenh.postMessage({ type: "mine", id: maPhienTab, target: d.nonce, nonce });
+          } else if (d.type === "mine" && d.id === maPhienTab && d.target === nonce && !xong) {
+            maPhienTab = taoMaPhien();
+            try { sessionStorage.setItem("vatli.tabId", maPhienTab); } catch {}
+            ketThuc();
+          }
+        };
+        kenh.postMessage({ type: "who", id: maPhienTab, nonce });
+        const han = setTimeout(ketThuc, 60);
+      } catch {
+        resolve();
+      }
+    });
+  }
+
+  function chayBoDemCucBo(onThuKetNoiLai = null) {
+    if (typeof huyCheDoTruyCap === "function") huyCheDoTruyCap();
     dongNguonSuKien();
     thongKeTruyCap.trucTuyen = false;
     const khoaTabs = "vatli.local.tabs";
     const khoaLuot = "vatli.local.views";
+    const HAN_CUC_BO_MS = 25000;
     const docLuot = () => {
       try {
         const v = Number(localStorage.getItem(khoaLuot) || 0);
@@ -19464,22 +19512,46 @@ const nganHangTraLoiNgan12 = [
         return 1;
       }
     };
-    const capNhatTab = (xoa = false) => {
+    const docTab = () => {
       try {
         const now = Date.now();
         const ds = JSON.parse(localStorage.getItem(khoaTabs) || "{}");
+        let hoatDong = 0;
+        let coBanThan = false;
         for (const [k, ts] of Object.entries(ds)) {
-          if (typeof ts !== "number" || now - ts > 25000) delete ds[k];
+          if (typeof ts === "number" && now - ts <= HAN_CUC_BO_MS) {
+            hoatDong++;
+            if (k === maPhienTab) coBanThan = true;
+          }
         }
-        if (xoa) delete ds[maPhienTab];
-        else ds[maPhienTab] = now;
-        localStorage.setItem(khoaTabs, JSON.stringify(ds));
-        thongKeTruyCap.online = Math.max(1, Object.keys(ds).length);
+        thongKeTruyCap.online = coBanThan ? Math.max(1, hoatDong) : hoatDong + 1;
       } catch {
         thongKeTruyCap.online = 1;
       }
       thongKeTruyCap.total = Math.max(SO_LUOT_KHOI_DAU + docLuot(), thongKeTruyCap.online);
       capNhatHienThiTruyCap();
+    };
+    const capNhatTab = (xoa = false, phatTin = false) => {
+      try {
+        const now = Date.now();
+        const ds = JSON.parse(localStorage.getItem(khoaTabs) || "{}");
+        for (const [k, ts] of Object.entries(ds)) {
+          if (typeof ts !== "number" || now - ts > HAN_CUC_BO_MS) delete ds[k];
+        }
+        if (xoa) delete ds[maPhienTab];
+        else ds[maPhienTab] = now;
+        localStorage.setItem(khoaTabs, JSON.stringify(ds));
+        if (!xoa) thongKeTruyCap.online = Math.max(1, Object.keys(ds).length);
+      } catch {
+        thongKeTruyCap.online = 1;
+      }
+      if (!xoa) {
+        thongKeTruyCap.total = Math.max(SO_LUOT_KHOI_DAU + docLuot(), thongKeTruyCap.online);
+        capNhatHienThiTruyCap();
+      }
+      if (phatTin && kenh) {
+        try { kenh.postMessage(xoa ? "bye" : "sync"); } catch {}
+      }
     };
     try {
       let luot = Number(localStorage.getItem(khoaLuot) || 0);
@@ -19493,51 +19565,78 @@ const nganHangTraLoiNgan12 = [
     } catch {
       thongKeTruyCap.total = SO_LUOT_KHOI_DAU + 1;
     }
-    capNhatTab(false);
+    let kenh = null;
     if (typeof BroadcastChannel === "function") {
       try {
-        if (kenhTab) kenhTab.close();
-        kenhTab = new BroadcastChannel("vatli.presence");
-        kenhTab.onmessage = () => capNhatTab(false);
-        kenhTab.postMessage("ping");
+        kenh = new BroadcastChannel("vatli.presence");
+        kenh.onmessage = () => docTab();
       } catch {}
     }
-    if (boDemOnline) clearInterval(boDemOnline);
-    boDemOnline = setInterval(() => capNhatTab(false), 5000);
-    document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) capNhatTab(false);
-    });
-    window.addEventListener("storage", e => {
-      if (e.key === khoaTabs || e.key === khoaLuot) capNhatTab(false);
-    });
-    window.addEventListener("pagehide", () => {
-      capNhatTab(true);
-      try { if (kenhTab) kenhTab.postMessage("bye"); } catch {}
-    });
+    capNhatTab(false, true);
+    const boDem = setInterval(() => capNhatTab(false, false), 5000);
+    const boThuLai = onThuKetNoiLai ? setInterval(onThuKetNoiLai, 30000) : null;
+    const onVisibility = () => {
+      if (!document.hidden) {
+        capNhatTab(false, false);
+        if (onThuKetNoiLai) onThuKetNoiLai();
+      }
+    };
+    const onStorage = e => {
+      if (e.key === khoaTabs || e.key === khoaLuot) docTab();
+    };
+    const onPageHide = () => capNhatTab(true, true);
+    const onOnline = () => {
+      if (onThuKetNoiLai) onThuKetNoiLai();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("storage", onStorage);
+    window.addEventListener("pagehide", onPageHide);
+    window.addEventListener("online", onOnline);
+    huyCheDoTruyCap = () => {
+      clearInterval(boDem);
+      if (boThuLai) clearInterval(boThuLai);
+      if (kenh) { try { kenh.close(); } catch {} kenh = null; }
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("storage", onStorage);
+      window.removeEventListener("pagehide", onPageHide);
+      window.removeEventListener("online", onOnline);
+      huyCheDoTruyCap = null;
+    };
   }
 
-  function khoiTaoBoDemTruyCap() {
+  async function khoiTaoBoDemTruyCap() {
+    await kiemTraTrungMaTab();
     const dbUrl = String(FIREBASE_DB_URL || "").trim().replace(/\/+$/, "");
     if (!dbUrl || typeof fetch !== "function") {
       chayBoDemCucBo();
       return;
     }
+
+    const HAN_ONLINE_MS = 75000;
+    const CHU_KY_NHIP_MS = 20000;
     let dangChay = false;
+    let dangKhoiDong = false;
+    let dangCheDoTrucTuyen = false;
+    let dangRoiTrang = false;
     let lechGioServer = 0;
+    let lanTuPhucHoi = 0;
     const dsOnline = {};
 
     const apDungOnline = (nowServer = Date.now() + lechGioServer, donRac = false) => {
       let hoatDong = 0;
+      let coBanThan = false;
       const canXoa = {};
       let soXoa = 0;
       for (const [k, ts] of Object.entries(dsOnline)) {
-        if (typeof ts === "number" && nowServer - ts <= 55000) hoatDong++;
-        else {
+        if (typeof ts === "number" && nowServer - ts <= HAN_ONLINE_MS) {
+          hoatDong++;
+          if (k === maPhienTab) coBanThan = true;
+        } else if (k !== maPhienTab) {
           delete dsOnline[k];
           if (donRac && soXoa < 20) { canXoa[k] = null; soXoa++; }
         }
       }
-      thongKeTruyCap.online = Math.max(1, hoatDong);
+      thongKeTruyCap.online = coBanThan ? Math.max(1, hoatDong) : (dangRoiTrang ? Math.max(1, hoatDong) : hoatDong + 1);
       thongKeTruyCap.trucTuyen = true;
       capNhatHienThiTruyCap();
       if (donRac && soXoa > 0) {
@@ -19550,80 +19649,46 @@ const nganHangTraLoiNgan12 = [
     };
 
     const ghiNhanLuotXem = async () => {
-      try {
-        let daDem = false;
-        try { daDem = Boolean(sessionStorage.getItem("vatli.counted.fb")); } catch {}
-        if (!daDem) {
-          const r = await fetch(`${dbUrl}/stats.json`, {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ views: { ".sv": { increment: 1 } } })
-          });
-          if (!r.ok) throw new Error("HTTP " + r.status);
-          const d = await r.json();
-          if (d && typeof d.views === "number") {
-            thongKeTruyCap.total = Math.max(SO_LUOT_KHOI_DAU + d.views, thongKeTruyCap.online);
-            thongKeTruyCap.trucTuyen = true;
-            try { sessionStorage.setItem("vatli.counted.fb", "1"); } catch {}
-            capNhatHienThiTruyCap();
-          }
-        } else {
-          const r = await fetch(`${dbUrl}/stats/views.json`);
-          if (r.ok) {
-            const v = await r.json();
-            if (typeof v === "number") {
-              thongKeTruyCap.total = Math.max(SO_LUOT_KHOI_DAU + v, thongKeTruyCap.online);
-              thongKeTruyCap.trucTuyen = true;
-              capNhatHienThiTruyCap();
-            }
-          }
-        }
-      } catch {
-        if (!thongKeTruyCap.trucTuyen) chayBoDemCucBo();
-      }
-    };
-
-    const nhipTim = async () => {
-      if (dangChay) return;
-      dangChay = true;
-      try {
-        const putRes = await fetch(`${dbUrl}/online/${maPhienTab}.json`, {
-          method: "PUT",
+      let daDem = false;
+      try { daDem = Boolean(sessionStorage.getItem("vatli.counted.fb")); } catch {}
+      if (!daDem) {
+        const r = await fetch(`${dbUrl}/stats.json`, {
+          method: "PATCH",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ".sv": "timestamp" })
+          body: JSON.stringify({ views: { ".sv": { increment: 1 } } })
         });
-        if (!putRes.ok) throw new Error("HTTP " + putRes.status);
-        const nowServer = Number(await putRes.json()) || Date.now();
-        lechGioServer = nowServer - Date.now();
-        const [onlRes, viewsRes] = await Promise.all([
-          fetch(`${dbUrl}/online.json`),
-          fetch(`${dbUrl}/stats/views.json`)
-        ]);
-        if (onlRes.ok) {
-          const ds = (await onlRes.json()) || {};
-          Object.keys(dsOnline).forEach(k => delete dsOnline[k]);
-          Object.assign(dsOnline, ds);
-          apDungOnline(nowServer, true);
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        const d = await r.json();
+        if (d && typeof d.views === "number") {
+          thongKeTruyCap.total = Math.max(SO_LUOT_KHOI_DAU + d.views, thongKeTruyCap.online);
+          thongKeTruyCap.trucTuyen = true;
+          try { sessionStorage.setItem("vatli.counted.fb", "1"); } catch {}
+          capNhatHienThiTruyCap();
         }
-        if (viewsRes.ok) {
-          const v = await viewsRes.json();
-          if (typeof v === "number") {
-            thongKeTruyCap.total = Math.max(SO_LUOT_KHOI_DAU + v, thongKeTruyCap.online);
-          }
+      } else {
+        const r = await fetch(`${dbUrl}/stats/views.json`);
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        const v = await r.json();
+        if (typeof v === "number") {
+          thongKeTruyCap.total = Math.max(SO_LUOT_KHOI_DAU + v, thongKeTruyCap.online);
+          thongKeTruyCap.trucTuyen = true;
+          capNhatHienThiTruyCap();
         }
-        capNhatHienThiTruyCap();
-      } catch {
-        if (!thongKeTruyCap.trucTuyen) chayBoDemCucBo();
-      } finally {
-        dangChay = false;
       }
     };
 
     const batLuongRealtime = () => {
-      if (typeof EventSource !== "function") return;
+      if (typeof EventSource !== "function" || dangRoiTrang) return;
       dongNguonSuKien();
       try {
         const esOnl = new EventSource(`${dbUrl}/online.json`);
+        const tuPhucHoiNeuBiXoa = () => {
+          if (dangRoiTrang) return;
+          const now = Date.now();
+          if (now - lanTuPhucHoi < 2000) return;
+          lanTuPhucHoi = now;
+          setTimeout(() => { if (!dangRoiTrang) nhipTim(); }, 300);
+        };
         const xuLyOnl = e => {
           try {
             const msg = JSON.parse(e.data);
@@ -19631,10 +19696,15 @@ const nganHangTraLoiNgan12 = [
             if (msg.path === "/") {
               Object.keys(dsOnline).forEach(k => delete dsOnline[k]);
               if (msg.data && typeof msg.data === "object") Object.assign(dsOnline, msg.data);
+              if (typeof dsOnline[maPhienTab] !== "number") tuPhucHoiNeuBiXoa();
             } else if (typeof msg.path === "string" && msg.path.length > 1) {
               const id = msg.path.slice(1).split("/")[0];
-              if (msg.data === null) delete dsOnline[id];
-              else if (typeof msg.data === "number") dsOnline[id] = msg.data;
+              if (msg.data === null) {
+                delete dsOnline[id];
+                if (id === maPhienTab) tuPhucHoiNeuBiXoa();
+              } else if (typeof msg.data === "number") {
+                dsOnline[id] = msg.data;
+              }
             }
             apDungOnline(Date.now() + lechGioServer, false);
           } catch {}
@@ -19643,15 +19713,22 @@ const nganHangTraLoiNgan12 = [
         esOnl.addEventListener("patch", e => {
           try {
             const msg = JSON.parse(e.data);
-            if (msg && msg.data && typeof msg.data === "object") {
+            if (msg && msg.path === "/" && msg.data && typeof msg.data === "object") {
               for (const [k, v] of Object.entries(msg.data)) {
-                if (v === null) delete dsOnline[k];
-                else if (typeof v === "number") dsOnline[k] = v;
+                if (v === null) {
+                  delete dsOnline[k];
+                  if (k === maPhienTab) tuPhucHoiNeuBiXoa();
+                } else if (typeof v === "number") {
+                  dsOnline[k] = v;
+                }
               }
               apDungOnline(Date.now() + lechGioServer, false);
             }
           } catch {}
         });
+        esOnl.addEventListener("cancel", () => dongNguonSuKien());
+        esOnl.addEventListener("auth_revoked", () => dongNguonSuKien());
+
         const esViews = new EventSource(`${dbUrl}/stats/views.json`);
         esViews.addEventListener("put", e => {
           try {
@@ -19663,28 +19740,121 @@ const nganHangTraLoiNgan12 = [
             }
           } catch {}
         });
+        esViews.addEventListener("cancel", () => dongNguonSuKien());
+        esViews.addEventListener("auth_revoked", () => dongNguonSuKien());
         nguonSuKien.push(esOnl, esViews);
       } catch {}
     };
 
+    const nhipTim = async () => {
+      if (dangChay || dangRoiTrang) return false;
+      dangChay = true;
+      try {
+        const putRes = await fetch(`${dbUrl}/online/${maPhienTab}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ".sv": "timestamp" })
+        });
+        if (!putRes.ok) throw new Error("HTTP " + putRes.status);
+        const svTs = Number(await putRes.json());
+        const nowServer = Number.isFinite(svTs) && svTs > 0 ? svTs : Date.now();
+        lechGioServer = nowServer - Date.now();
+        const [onlRes, viewsRes] = await Promise.all([
+          fetch(`${dbUrl}/online.json`),
+          fetch(`${dbUrl}/stats/views.json`)
+        ]);
+        if (onlRes.ok) {
+          const ds = (await onlRes.json()) || {};
+          Object.keys(dsOnline).forEach(k => delete dsOnline[k]);
+          if (ds && typeof ds === "object") Object.assign(dsOnline, ds);
+          dsOnline[maPhienTab] = nowServer;
+          apDungOnline(nowServer, true);
+        } else {
+          dsOnline[maPhienTab] = nowServer;
+          apDungOnline(nowServer, false);
+        }
+        if (viewsRes.ok) {
+          const v = await viewsRes.json();
+          if (typeof v === "number") {
+            thongKeTruyCap.total = Math.max(SO_LUOT_KHOI_DAU + v, thongKeTruyCap.online);
+          }
+        }
+        capNhatHienThiTruyCap();
+        if (dangCheDoTrucTuyen && typeof EventSource === "function" &&
+            (!nguonSuKien.length || nguonSuKien.some(es => es.readyState === 2))) {
+          batLuongRealtime();
+        }
+        return true;
+      } catch {
+        return false;
+      } finally {
+        dangChay = false;
+      }
+    };
+
     const roiTrang = () => {
+      dangRoiTrang = true;
       dongNguonSuKien();
       try {
         fetch(`${dbUrl}/online/${maPhienTab}.json`, { method: "DELETE", keepalive: true }).catch(() => {});
       } catch {}
     };
 
-    (async () => {
-      await ghiNhanLuotXem();
-      await nhipTim();
-      if (thongKeTruyCap.trucTuyen) batLuongRealtime();
-    })();
-    if (boDemOnline) clearInterval(boDemOnline);
-    boDemOnline = setInterval(nhipTim, 15000);
-    document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) nhipTim();
-    });
-    window.addEventListener("pagehide", roiTrang);
+    const batCheDoTrucTuyen = () => {
+      if (typeof huyCheDoTruyCap === "function") huyCheDoTruyCap();
+      dangCheDoTrucTuyen = true;
+      const boDem = setInterval(nhipTim, CHU_KY_NHIP_MS);
+      const onVisibility = () => {
+        if (!document.hidden) {
+          dangRoiTrang = false;
+          nhipTim();
+        }
+      };
+      const onOnline = () => {
+        dangRoiTrang = false;
+        nhipTim();
+      };
+      const onPageShow = e => {
+        if (e.persisted) {
+          dangRoiTrang = false;
+          nhipTim();
+          batLuongRealtime();
+        }
+      };
+      document.addEventListener("visibilitychange", onVisibility);
+      window.addEventListener("online", onOnline);
+      window.addEventListener("pagehide", roiTrang);
+      window.addEventListener("pageshow", onPageShow);
+      huyCheDoTruyCap = () => {
+        dangCheDoTrucTuyen = false;
+        clearInterval(boDem);
+        dongNguonSuKien();
+        document.removeEventListener("visibilitychange", onVisibility);
+        window.removeEventListener("online", onOnline);
+        window.removeEventListener("pagehide", roiTrang);
+        window.removeEventListener("pageshow", onPageShow);
+        huyCheDoTruyCap = null;
+      };
+    };
+
+    const khoiDongTrucTuyen = async () => {
+      if (dangKhoiDong || dangCheDoTrucTuyen) return;
+      dangKhoiDong = true;
+      try {
+        dangRoiTrang = false;
+        await ghiNhanLuotXem();
+        const ok = await nhipTim();
+        if (!ok) throw new Error("Firebase heartbeat failed");
+        batCheDoTrucTuyen();
+        batLuongRealtime();
+      } catch {
+        if (!dangCheDoTrucTuyen) chayBoDemCucBo(khoiDongTrucTuyen);
+      } finally {
+        dangKhoiDong = false;
+      }
+    };
+
+    khoiDongTrucTuyen();
   }
 
   // 14. Điều hướng nội bộ & phím tắt bàn phím
