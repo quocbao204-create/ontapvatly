@@ -619,6 +619,27 @@
     .formula .katex-display > .katex {
       text-align: left;
     }
+    .formula-notes {
+      display: grid;
+      gap: 4px;
+      margin-top: 8px;
+      font-weight: 400;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+    .formula-note {
+      display: block;
+      position: relative;
+      padding-left: 14px;
+    }
+    .formula-note::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--blue);
+      opacity: .75;
+    }
     .qty-list {
       margin: 12px 0 16px;
       padding: 12px 16px;
@@ -2240,6 +2261,14 @@
       }
       .formula {
         color: #111111 !important;
+      }
+      .formula-notes {
+        color: #333333 !important;
+        font-size: 10.5pt;
+        gap: 2px;
+      }
+      .formula-note::before {
+        color: #333333 !important;
       }
     }
     /* Chọn lớp và thi thử tốt nghiệp */
@@ -15860,6 +15889,57 @@ const nganHangTraLoiNgan12 = [
     }).join("");
   }
 
+  function tachChuThich(ds) {
+    if (!ds || !ds.length) return [];
+    const ketQua = [];
+    for (const goc of ds) {
+      const phan = [];
+      let tam = "", trongToan = false, ngoac = 0;
+      for (let i = 0; i < goc.length; i++) {
+        const c = goc[i];
+        if (c === "$" && goc[i - 1] !== "\\") {
+          trongToan = !trongToan;
+          tam += c;
+        } else if (!trongToan && c === "(") {
+          ngoac++;
+          tam += c;
+        } else if (!trongToan && c === ")" && ngoac > 0) {
+          ngoac--;
+          tam += c;
+        } else if (!trongToan && ngoac === 0 && c === ";") {
+          phan.push(tam.trim());
+          tam = "";
+        } else {
+          tam += c;
+        }
+      }
+      if (tam.trim()) phan.push(tam.trim());
+      if (phan.length <= 1) {
+        ketQua.push(goc);
+        continue;
+      }
+      const nhom = [phan[0]];
+      for (let i = 1; i < phan.length; i++) {
+        const p = phan[i];
+        const coNhan = /^(\$[^$]+\$|[A-Za-zÀ-ỹĐđ][^:;]{0,30}):/.test(p);
+        const vietHoa = /^[A-ZÀÁÂÃÈÉÊÌÍÒÓÔÕÙÚĂĐĨŨƠƯẠ-Ỹ]/.test(p);
+        if (coNhan || vietHoa) {
+          nhom.push(/^[a-zàáâãèéêìíòóôõùúăđĩũơưạ-ỹ]/.test(p) ? p[0].toUpperCase() + p.slice(1) : p);
+        } else {
+          nhom[nhom.length - 1] += "; " + p;
+        }
+      }
+      ketQua.push(...nhom);
+    }
+    return ketQua;
+  }
+
+  function hienChuThichCongThuc(ds) {
+    const dong = tachChuThich(ds);
+    if (!dong.length) return "";
+    return `<span class="formula-notes">${dong.map(s => `<span class="formula-note">${vanBanToan(s)}</span>`).join("")}</span>`;
+  }
+
   // Điểm Đúng/Sai chuẩn Bộ GD&ĐT 2025: 1 ý = 0.1, 2 ý = 0.25, 3 ý = 0.5, 4 ý = 1.0
   function diemDungSai(soYDung) {
     return [0, 0.1, 0.25, 0.5, 1.0][soYDung] || 0;
@@ -15993,7 +16073,7 @@ const nganHangTraLoiNgan12 = [
       const loai = daHoc.has(b.ma) ? "check" : laCongThuc ? "formula" : "book";
       const moTa = laCongThuc
         ? `<span class="formula">${hienCongThuc(b.congThuc)}</span>` +
-          (b.chuThich ? `<small class="print-only" style="margin-top:6px">${b.chuThich.map(vanBanToan).join(" · ")}</small>` : "")
+          hienChuThichCongThuc(b.chuThich)
         : `<small>Chương ${b.chuong}: ${chuoi(nganHang[c].ten)}</small>`;
       return `
         <div class="row c${c}">
@@ -17519,7 +17599,7 @@ const nganHangTraLoiNgan12 = [
     const chuThichHtml = b.chuThich && b.chuThich.length ? `
       <div class="qty-list">
         <strong>Đại lượng và đơn vị chuẩn SI</strong>
-        <ul>${b.chuThich.map(s => `<li>${vanBanToan(s)}</li>`).join("")}</ul>
+        <ul>${tachChuThich(b.chuThich).map(s => `<li>${vanBanToan(s)}</li>`).join("")}</ul>
       </div>` : "";
     const bangPhuHtml = b.bangPhu ? vanBanToanHTML(b.bangPhu) : "";
     const luuYHtml = b.luuY ? `
