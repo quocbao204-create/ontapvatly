@@ -24,6 +24,7 @@
       function hienTienIch  — bảng hằng số, bộ chuyển đổi đơn vị, xuất/nhập/đặt lại tiến độ
       const FIREBASE_DB_URL — dán link Firebase Realtime Database để đếm người đang online & tổng lượt truy cập
       function dieuHuong    — điều hướng nội bộ và phím tắt
+      const gaHocTap        — 12 sự kiện GA4, chỉ dùng các nhãn có sẵn trong nội dung học
     Giữ mã hóa UTF-8. Lưu bằng Ctrl+S, sau đó tải lại trang bằng Ctrl+R.
     Dữ liệu học tập lưu trên trình duyệt (localStorage) và có thể sao lưu ra tệp JSON.
     KaTeX và phông chữ đã được nhúng sẵn để sử dụng hoàn toàn ngoại tuyến.
@@ -17492,7 +17493,179 @@ const nganHangTraLoiNgan12 = [
     try { localStorage.setItem(khoaLop(n),JSON.stringify(banSao(n))); }
     catch { choPhepLuu = false; }
   }
+  // GA4 • Ôn tập Vật lý. Dùng thẻ có sẵn trong <head>, không tạo thêm page_view.
+  // Mọi khóa chống lặp chỉ ở trong bộ nhớ của lượt xem, không lưu vào tiến độ.
+  const gaHocTap = (() => {
+    const dich = "G-GRR4PB6ZSZ";
+    const daGui = new Set();
+    const choXem = new Map();
+    let quanSat = null;
+    const thamSo = new Set(["chapter", "lesson", "simulation_name", "formula_mode",
+      "difficulty", "exam_type", "exam_version", "submit_mode", "solution_source", "unit_group"]);
+
+    function gui(ten, duLieu = {}, khoa = "") {
+      if (khoa && daGui.has(khoa)) return;
+      if (typeof window.gtag !== "function" || !cacLop.includes(lop)) return;
+      // Chỉ chuyển nhãn từ chương trình học, không truyền dữ liệu nhập, đáp án, điểm hay định danh.
+      const p = {send_to: dich, grade: String(lop)};
+      for (const [k, v] of Object.entries(duLieu)) {
+        if (thamSo.has(k) && typeof v === "string" && v) p[k] = v.slice(0, 100);
+      }
+      try {
+        window.gtag("event", ten, p);
+        if (khoa) daGui.add(khoa);
+      } catch { /* Việc học vẫn tiếp tục khi trình duyệt chặn thẻ. */ }
+    }
+
+    function tenChuong(so) {
+      const c = Number.isInteger(so) && nganHang[so - 1];
+      return c ? "Chương " + so + " · " + c.ten : "";
+    }
+    function bai(b) {
+      return {chapter: tenChuong(b.chuong), lesson: b.ten};
+    }
+
+    function dungQuanSat() {
+      quanSat?.disconnect();
+      quanSat = null;
+      for (const x of choXem.values()) clearTimeout(x.hen);
+      choXem.clear();
+    }
+    function luotMoi() {
+      dungQuanSat();
+      daGui.clear();
+    }
+
+    // Chỉ tính lời giải khi ít nhất 10% vùng giải thích xuất hiện liên tục 600 ms.
+    // Các ý Đ/S cùng một câu dùng chung một khóa. Cuộn và lọc lại không đếm thêm.
+    function henXem(el, x) {
+      clearTimeout(x.hen);
+      if (document.hidden || !x.hien || daGui.has(x.khoa)) return;
+      x.hen = setTimeout(() => {
+        if (!el.isConnected || document.hidden || choXem.get(el) !== x) return;
+        gui("view_solution", x.p, x.khoa);
+        quanSat?.unobserve(el);
+        choXem.delete(el);
+      }, 600);
+    }
+    document.addEventListener("visibilitychange", () => {
+      for (const [el, x] of choXem) henXem(el, x);
+    });
+    function loiGiai(el, khoa, nguon, p) {
+      if (!el || daGui.has(khoa) || typeof IntersectionObserver !== "function") return;
+      if (!quanSat) quanSat = new IntersectionObserver((ds, ob) => {
+        if (ob !== quanSat) return;
+        for (const e of ds) {
+          const x = choXem.get(e.target);
+          if (!x) continue;
+          x.hien = e.isIntersecting && e.intersectionRatio >= 0.1;
+          henXem(e.target, x);
+        }
+      }, {threshold: 0.1});
+      choXem.set(el, {khoa, p: {...p, solution_source: nguon}, hien: false});
+      quanSat.observe(el);
+    }
+
+    function moBai(b) {
+      const p = bai(b);
+      gui("view_theory", p, "doc:" + b.ma);
+      const lab = main.querySelector("#lab");
+      if (lab) {
+        // Tạo canvas khi mở bài chưa phải là thao tác với mô phỏng.
+        const tuongTac = () => gui("view_simulation", {...p, simulation_name: b.ten}, "lab:" + b.ma);
+        lab.addEventListener("click", e => {
+          if (e.target.closest("button")) tuongTac();
+        });
+        lab.addEventListener("input", tuongTac);
+        lab.addEventListener("change", tuongTac);
+        lab.addEventListener("pointermove", e => {
+          if (e.buttons && e.target.matches("canvas") && lab.querySelector(".lab-view")) tuongTac();
+        });
+      }
+      loiGiai(main.querySelector(".example-box .ex-body"), "vidu:" + b.ma, "Ví dụ", p);
+      loiGiai(lab?.querySelector("details p"), "thu:" + b.ma, "Thử sức", p);
+    }
+    function congThuc(so, flashcard) {
+      if (!flashcard) {
+        const chapter = tenChuong(so) || "Tất cả";
+        gui("view_formula", {chapter, formula_mode: "Danh sách"}, "ds:" + chapter);
+      } else if (fcState.lat && !fcState.xong) {
+        const b = baiHoc.find(x => x.ma === fcState.ds[fcState.viTri]);
+        if (b) gui("view_formula", {...bai(b), formula_mode: "Flashcard"}, "the:" + b.ma);
+      }
+    }
+    function luyenTap() {
+      const ten = {mcq: "practice_quiz", ds: "practice_true_false", tln: "practice_short_answer"};
+      gui(ten[dangTap], {chapter: tenChuong(chuong + 1), difficulty: dangTap === "mcq" ? mucDo[muc] : ""});
+    }
+    function giaiTap() {
+      dungQuanSat();
+      const p = {chapter: tenChuong(chuong + 1)};
+      const nguon = {mcq: "Nhiều lựa chọn", ds: "Đúng/Sai", tln: "Trả lời ngắn"}[dangTap];
+      main.querySelectorAll("#paper .tf-exp, #paper .note > div").forEach(el =>
+        loiGiai(el, "tap:" + soCau, nguon, p));
+      main.querySelectorAll(".tap-review-wrap .review-item").forEach(the => {
+        const idx = Number(the.id.split("-").pop());
+        the.querySelectorAll(".review-exp, .review-ds-exp").forEach(el =>
+          loiGiai(el, "tap:" + idx, nguon, p));
+      });
+    }
+
+    // Không lấy tên đề tự do từ bản nháp hay từ tệp sao lưu.
+    function nhanDe(pt) {
+      const ky = pt.cheDo === "kythi" && danhSachKy().find(k => k.ma === pt.maKy);
+      if (ky) {
+        const so = Number.isInteger(pt.deSo) && pt.deSo > 0 && pt.deSo <= ky.soDe ? pt.deSo : 0;
+        return {exam_type: ky.tenNgan, exam_version: so ? "Đề " + so : "Đề trộn",
+          chapter: ky.chuong.length === 1 ? tenChuong(ky.chuong[0] + 1) : ""};
+      }
+      const loai = {nhanh15: "15 phút", chuan45: "45 phút", chuong: "Theo chương", on24: "Ôn 24 bài"};
+      return {exam_type: Object.hasOwn(loai, pt.cheDo) ? loai[pt.cheDo] : "Khác",
+        chapter: pt.cheDo === "chuong" ? tenChuong(pt.chuongChon + 1) : ""};
+    }
+    function batDau(pt) {
+      luotMoi();
+      gui("start_exam", nhanDe(pt));
+    }
+    function nop(pt, tuDong) {
+      gui("submit_exam", {...nhanDe(pt), submit_mode: tuDong ? "Hết giờ" : "Tự nộp"});
+    }
+    function giaiThi(pt) {
+      dungQuanSat();
+      const p = nhanDe(pt);
+      main.querySelectorAll(".review-item").forEach(the => {
+        const idx = Number(the.id.split("-").pop());
+        const q = pt.cau[idx];
+        if (!q) return;
+        const info = {...p, chapter: tenChuong(q.chuong)};
+        the.querySelectorAll(".review-exp, .review-ds-exp").forEach(el =>
+          loiGiai(el, "thi:" + idx, pt.tuLichSu ? "Lịch sử thi" : "Kết quả thi", info));
+      });
+    }
+    function tienIch() {
+      if (tabTienIch === "tiendo") gui("view_progress", {}, "tiendo");
+      if (tabTienIch !== "donvi") return;
+      const nhom = nhomDonVi[loaiDoi];
+      const input = main.querySelector("#convVal");
+      const doi = () => {
+        if (Number.isFinite(docSo(input.value))) {
+          gui("unit_converter", {unit_group: nhom.ten}, "doi:" + nhom.ten);
+        }
+      };
+      input.addEventListener("input", doi);
+      main.querySelector("#convUnit").addEventListener("change", doi);
+    }
+    // Tách lỗi đo lường khỏi các hàm chấm bài, lưu bài và điều hướng.
+    const api = {luotMoi, moBai, congThuc, luyenTap, giaiTap, batDau, nop, giaiThi, tienIch,
+      doiLop: () => gui("select_grade"),
+      giaiNhanh: b => loiGiai(main.querySelector("#feedback .note p"), "nhanh:" + b.ma, "Kiểm tra nhanh", bai(b)),
+      lamLai: ds => ds.forEach(i => daGui.delete("tap:" + i))};
+    return Object.fromEntries(Object.entries(api).map(([ten, fn]) =>
+      [ten, (...args) => { try { fn(...args); } catch (err) { console.warn("GA4:", ten, err.name); } }]));
+  })();
+
   function napLop(n) {
+    const doiKhoi = n !== lop;
     lop = n;
     const data = chuongTrinh[n];
     ({baiHoc,nganHang,nganHangDungSai,nganHangTraLoiNgan,hangSoVatLi,nhomDonVi,art} = data);
@@ -17510,6 +17683,7 @@ const nganHangTraLoiNgan12 = [
       ghiChu:"Bốn đề độc lập. Mỗi đề gồm 18 câu nhiều lựa chọn, 4 câu đúng/sai và 6 câu trả lời ngắn."
     } : null;
     document.title = `Vật lý ${n} · Ôn tập và luyện thi THPT`;
+    if (doiKhoi) gaHocTap.doiLop();
   }
   function doiLop(n) {
     if (!cacLop.includes(n) || n === lop) return;
@@ -18115,6 +18289,7 @@ const nganHangTraLoiNgan12 = [
       <div class="filter-tabs no-print">${boLoc}</div>
       ${cheDoFC ? hienFlashcardCongThuc(ds, so) : danhSach(ds, ct)}
       ${cheDoFC ? "" : vanBanToanHTML(bangHangSoIn)}`;
+    if (ct) gaHocTap.congThuc(so, cheDoFC);
   }
 
   function hienDaLuu() {
@@ -21661,6 +21836,7 @@ const nganHangTraLoiNgan12 = [
         </div>
       </section>`;
     hienThiNghiem(b.ma);
+    gaHocTap.moBai(b);
   }
 
   function chamBaiNhanh(n) {
@@ -21692,6 +21868,7 @@ const nganHangTraLoiNgan12 = [
         </div>
       </div>`;
     phanHoi.scrollIntoView({block: "nearest"});
+    gaHocTap.giaiNhanh(b);
   }
 
   // 10. Ngân hàng câu hỏi 3 dạng chuẩn 2025 (Phần I: MCQ, Phần II: Đúng/Sai, Phần III: Trả lời ngắn)
@@ -21781,6 +21958,7 @@ const nganHangTraLoiNgan12 = [
     if (!b || traLoi[b.ma]) return;
     traLoi[b.ma] = chuCai[n];
     luuTienDo();
+    gaHocTap.luyenTap();
     hienTracNghiem();
     const note = $(".note");
     if (note && note.getBoundingClientRect().bottom > window.innerHeight) {
@@ -21801,17 +21979,19 @@ const nganHangTraLoiNgan12 = [
     if (Object.keys(tamDS).length < 4) return;
     traLoiDS[b.ma] = [0, 1, 2, 3].map(k => Boolean(tamDS[k]));
     luuTienDo();
+    gaHocTap.luyenTap();
     hienTracNghiem();
   }
 
   function chamCauTLN() {
     const b = dsCau[soCau];
     const inp = $("#saInput");
-    if (!b || !inp) return;
+    if (!b || !inp || inp.disabled) return;
     const val = inp.value.trim();
     if (!val) return;
     traLoiTLN[b.ma] = val;
     luuTienDo();
+    gaHocTap.luyenTap();
     hienTracNghiem();
   }
 
@@ -21819,6 +21999,7 @@ const nganHangTraLoiNgan12 = [
     const canLam = dsCau.filter(b => tatCa || trangThaiTap(b) === "bad");
     if (!canLam.length) return;
     lamLai = canLam.map(b => dsCau.indexOf(b));
+    gaHocTap.lamLai(lamLai);
     canLam.forEach(b => {
       if (dangTap === "mcq") delete traLoi[b.ma];
       else if (dangTap === "ds") delete traLoiDS[b.ma];
@@ -21834,6 +22015,11 @@ const nganHangTraLoiNgan12 = [
   }
 
   function hienTracNghiem() {
+    veTracNghiem();
+    gaHocTap.giaiTap();
+  }
+
+  function veTracNghiem() {
     const tong = dsCau.length;
     const dung = dsCau.filter(b => trangThaiTap(b) === "ok").length;
     const sai = dsCau.filter(b => trangThaiTap(b) === "bad").length;
@@ -22399,9 +22585,11 @@ const nganHangTraLoiNgan12 = [
     batDongHoThi();
     luuNhapThi();
     hienLamBaiThi();
+    gaHocTap.batDau(phienThi);
   }
 
   function tiepTucNhapThi() {
+    gaHocTap.luotMoi();
     const nhap = docNhapThi(lop);
     if (!nhap) { hienChonDeThi(); return; }
     const pt = khoiPhucBaiLam({ ten: nhap.tenDe, maDe: nhap.maDe, baiLam: nhap.baiLam }, { daNop: false });
@@ -22422,6 +22610,7 @@ const nganHangTraLoiNgan12 = [
 
   function hienChonDeThi() {
     if (!roiPhienThi()) return;
+    gaHocTap.luotMoi();
     dongThiNghiem();
     const daHoanThanhDe = Object.keys(ketQuaDeThi).filter(k =>
       kyThi45.some(ky => k.startsWith(ky.ma + "-"))
@@ -22818,6 +23007,7 @@ const nganHangTraLoiNgan12 = [
     dongThiNghiem();
     dongDongHoThi();
     phienThi = pt;
+    gaHocTap.luotMoi();
     hienKetQuaThi();
     window.scrollTo(0, 0);
   }
@@ -22854,6 +23044,7 @@ const nganHangTraLoiNgan12 = [
       };
     }
     luuTienDo();
+    gaHocTap.nop(phienThi, tuDong);
     hienKetQuaThi();
   }
 
@@ -23203,6 +23394,7 @@ const nganHangTraLoiNgan12 = [
         <div class="review-map-nums">${mapBtnsHtml}</div>
       </div>
       ${reviewHtml}`;
+    gaHocTap.giaiThi(phienThi);
   }
 
   // 12. Tiện ích học tập: Bảng hằng số, Bộ đổi đơn vị & Quản lý tiến độ (Export/Import/Reset)
@@ -23260,6 +23452,7 @@ const nganHangTraLoiNgan12 = [
 
     main.innerHTML = `<div class="bar"><h2>Tiện ích &amp; Tiến độ học tập</h2></div>${tabsHtml}${bodyHtml}`;
     if (tabTienIch === "donvi") capNhatDoiDonVi();
+    gaHocTap.tienIch();
   }
 
   function moDeTuDashboard(maKy, deSo) {
@@ -24323,6 +24516,7 @@ const nganHangTraLoiNgan12 = [
     }
     dongThiNghiem();
     const [trang, p1, p2, p3, p4] = location.hash.slice(1).split("/");
+    gaHocTap.luotMoi();
     const menu = [
       ["", "Trang chủ"],
       ["bai", "Lý thuyết"],
